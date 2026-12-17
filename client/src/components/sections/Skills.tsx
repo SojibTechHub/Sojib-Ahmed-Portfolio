@@ -1,288 +1,261 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
-import { allSkillsList, type Skill, type SkillCategory } from '../../data/skills';
-import { 
-  SiReact, SiNextdotjs, SiTypescript, SiJavascript, SiTailwindcss, 
-  SiReactquery, SiFramer, SiGreensock, SiRedux, SiHtml5, SiVite, 
-  SiNodedotjs, SiExpress, SiSocketdotio, SiWebrtc, SiRedis, 
-  SiCloudinary, SiMongodb, SiPostgresql, SiJsonwebtokens, 
-  SiFirebase, SiDocker, SiGithub, SiGithubactions, 
-  SiVercel, SiRender, SiPostman, SiLinux, SiGooglegemini, 
-  SiStripe, SiLeaflet 
-} from 'react-icons/si';
-import { 
-  FaGoogle, FaEnvelope, FaCreditCard, 
-  FaShieldHalved, FaChartLine 
-} from 'react-icons/fa6';
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Cloud, Code2, Cpu, Database, Server, Wrench, type LucideIcon } from 'lucide-react';
+import { getSkills } from '../../api/skillsApi';
+import { FALLBACK_SKILLS } from '../../data/portfolioDefaults';
+import { Skill } from '../../types';
+import { Container } from '../ui/Container';
+import { cn } from '../../utils/helpers';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const devicon = (path: string) =>
+  `https://raw.githubusercontent.com/devicons/devicon/master/icons/${path}`;
 
-export function getSkillRealIcon(name: string, size = 26) {
-  switch (name) {
-    case 'React 19 / React.js':
-      return <SiReact size={size} color="#61DAFB" />;
-    case 'Next.js 15 & 16':
-      return <SiNextdotjs size={size} color="#FFFFFF" />;
-    case 'TypeScript':
-      return <SiTypescript size={size} color="#3178C6" />;
-    case 'JavaScript (ES6+)':
-      return <SiJavascript size={size} color="#F7DF1E" />;
-    case 'Tailwind CSS v4':
-      return <SiTailwindcss size={size} color="#06B6D4" />;
-    case 'TanStack Query (React Query)':
-      return <SiReactquery size={size} color="#FF4154" />;
-    case 'Framer Motion':
-      return <SiFramer size={size} color="#FF0055" />;
-    case 'GSAP Animation':
-      return <SiGreensock size={size} color="#88CE02" />;
-    case 'Redux Toolkit & Zustand':
-      return <SiRedux size={size} color="#764ABC" />;
-    case 'HTML5 & Semantic Web':
-      return <SiHtml5 size={size} color="#E34F26" />;
-    case 'Vite & Modern Bundlers':
-      return <SiVite size={size} color="#646CFF" />;
-    case 'Node.js':
-      return <SiNodedotjs size={size} color="#339933" />;
-    case 'Express.js':
-      return <SiExpress size={size} color="#FFFFFF" />;
-    case 'Socket.IO Real-Time':
-      return <SiSocketdotio size={size} color="#FFFFFF" />;
-    case 'WebRTC Video & Audio':
-      return <SiWebrtc size={size} color="#339933" />;
-    case 'Upstash Redis Caching':
-      return <SiRedis size={size} color="#FF4438" />;
-    case 'Nodemailer & SMTP':
-      return <FaEnvelope size={size} color="#EA4335" />;
-    case 'Multer & Cloudinary SDK':
-      return <SiCloudinary size={size} color="#3448C5" />;
-    case 'RESTful Architecture':
-      return <FaChartLine size={size} color="#06B6D4" />;
-    case 'MongoDB Atlas & Mongoose':
-      return <SiMongodb size={size} color="#47A248" />;
-    case 'PostgreSQL & Supabase':
-      return <SiPostgresql size={size} color="#4169E1" />;
-    case 'JWT Authentication':
-      return <SiJsonwebtokens size={size} color="#D63AFF" />;
-    case 'Better Auth & OAuth 2.0':
-      return <FaGoogle size={size} color="#4285F4" />;
-    case 'RBAC Access Control':
-      return <FaShieldHalved size={size} color="#7C3AED" />;
-    case 'Firebase Authentication':
-      return <SiFirebase size={size} color="#FFCA28" />;
-    case 'Docker & Docker Compose':
-      return <SiDocker size={size} color="#2496ED" />;
-    case 'Git & GitHub Workflows':
-      return <SiGithub size={size} color="#F05032" />;
-    case 'GitHub Actions (CI/CD)':
-      return <SiGithubactions size={size} color="#2088FF" />;
-    case 'Vercel Deployment':
-      return <SiVercel size={size} color="#FFFFFF" />;
-    case 'Render Cloud Platform':
-      return <SiRender size={size} color="#46E3B7" />;
-    case 'Postman API Testing':
-      return <SiPostman size={size} color="#FF6C37" />;
-    case 'Linux & Bash Scripting':
-      return <SiLinux size={size} color="#FCC624" />;
-    case 'Google Gemini AI API':
-      return <SiGooglegemini size={size} color="#4285F4" />;
-    case 'Stripe Payment Gateway':
-      return <SiStripe size={size} color="#635BFF" />;
-    case 'SSLCommerz Gateway':
-      return <FaCreditCard size={size} color="#00A65A" />;
-    case 'Leaflet GIS Maps':
-      return <SiLeaflet size={size} color="#199900" />;
-    default:
-      return <SiReact size={size} color="#06B6D4" />;
+const simpleIcon = (slug: string) =>
+  `https://cdn.jsdelivr.net/npm/simple-icons@13/icons/${slug}.svg`;
+
+type CategoryKey = 'frontend' | 'backend' | 'database' | 'devops' | 'ai-services' | 'tools';
+type SkillLevel = 'Expert' | 'Advanced' | 'Intermediate';
+
+const categoryMeta: Record<
+  CategoryKey,
+  { title: string; description: string; level: SkillLevel; icon: LucideIcon }
+> = {
+  frontend: {
+    title: 'Frontend',
+    description: 'React 19, Next.js 15/16, TypeScript, Tailwind CSS v4 & motion systems.',
+    level: 'Expert',
+    icon: Code2,
+  },
+  backend: {
+    title: 'Backend & APIs',
+    description: 'Node.js, Express, Socket.IO telemetry, WebRTC video pipelines & Redis caching.',
+    level: 'Advanced',
+    icon: Server,
+  },
+  database: {
+    title: 'Database & Auth',
+    description: 'MongoDB Atlas aggregations, PostgreSQL, JWT, Better Auth & multi-portal RBAC.',
+    level: 'Advanced',
+    icon: Database,
+  },
+  devops: {
+    title: 'DevOps & Cloud',
+    description: 'Docker containers, GitHub Actions CI/CD, Vercel, Render, Postman & Linux.',
+    level: 'Advanced',
+    icon: Cloud,
+  },
+  'ai-services': {
+    title: 'AI & Services',
+    description: 'Google Gemini AI pipelines, Stripe, SSLCommerz local gateways & Leaflet GIS.',
+    level: 'Advanced',
+    icon: Cpu,
+  },
+  tools: {
+    title: 'Developer Tools',
+    description: 'APIs, version control, testing suites, and UI/UX workflows.',
+    level: 'Advanced',
+    icon: Wrench,
+  },
+};
+
+const levelStyles: Record<SkillLevel, string> = {
+  Expert: 'text-sky-300',
+  Advanced: 'text-sky-300',
+  Intermediate: 'text-amber-300',
+};
+
+const iconLookup: Record<string, { iconUrl: string; invertOnDark?: boolean }> = {
+  react: { iconUrl: devicon('react/react-original.svg') },
+  nextjs: { iconUrl: devicon('nextjs/nextjs-original.svg'), invertOnDark: true },
+  typescript: { iconUrl: devicon('typescript/typescript-original.svg') },
+  javascript: { iconUrl: devicon('javascript/javascript-original.svg') },
+  tailwind: { iconUrl: devicon('tailwindcss/tailwindcss-original.svg') },
+  reactquery: { iconUrl: simpleIcon('reactquery') },
+  framer: { iconUrl: simpleIcon('framer'), invertOnDark: true },
+  redux: { iconUrl: devicon('redux/redux-original.svg') },
+  html: { iconUrl: devicon('html5/html5-original.svg') },
+  vite: { iconUrl: devicon('vitejs/vitejs-original.svg') },
+  nodejs: { iconUrl: devicon('nodejs/nodejs-original.svg') },
+  node: { iconUrl: devicon('nodejs/nodejs-original.svg') },
+  express: { iconUrl: devicon('express/express-original.svg'), invertOnDark: true },
+  socketio: { iconUrl: devicon('socketio/socketio-original.svg'), invertOnDark: true },
+  webrtc: { iconUrl: simpleIcon('webrtc') },
+  redis: { iconUrl: devicon('redis/redis-original.svg') },
+  mongodb: { iconUrl: devicon('mongodb/mongodb-original.svg') },
+  postgresql: { iconUrl: devicon('postgresql/postgresql-original.svg') },
+  firebase: { iconUrl: devicon('firebase/firebase-original.svg') },
+  docker: { iconUrl: devicon('docker/docker-original.svg') },
+  git: { iconUrl: devicon('git/git-original.svg') },
+  githubactions: { iconUrl: devicon('githubactions/githubactions-original.svg') },
+  vercel: { iconUrl: devicon('vercel/vercel-original.svg'), invertOnDark: true },
+  postman: { iconUrl: devicon('postman/postman-original.svg') },
+  linux: { iconUrl: devicon('linux/linux-original.svg') },
+  gemini: { iconUrl: simpleIcon('googlegemini') },
+  stripe: { iconUrl: simpleIcon('stripe') },
+  leaflet: { iconUrl: simpleIcon('leaflet') },
+  graphql: { iconUrl: devicon('graphql/graphql-plain.svg') },
+  figma: { iconUrl: devicon('figma/figma-original.svg') },
+};
+
+function resolveSkillIcon(skill: Skill) {
+  const iconKey = (skill.iconName || '').toLowerCase();
+  if (iconLookup[iconKey]) return iconLookup[iconKey];
+  const lower = skill.name.toLowerCase();
+  for (const [k, v] of Object.entries(iconLookup)) {
+    if (lower.includes(k)) return v;
   }
+  return undefined;
 }
 
-export default function Skills() {
-  const [skillList, setSkillList] = useState<Skill[]>(allSkillsList);
-  const [activeTab, setActiveTab] = useState('frontend');
-  const [ref, inView] = useInView({ threshold: 0.1, triggerOnce: true });
-
-  useEffect(() => {
-    // 1. Try local storage cache
-    try {
-      const saved = localStorage.getItem('sojib_custom_skills');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setSkillList(parsed);
-        }
-      }
-    } catch {}
-
-    // 2. Fetch from backend API
-    const fetchLiveSkills = async () => {
-      try {
-        const res = await fetch(`${API_BASE}/skills`);
-        const data = await res.json();
-        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
-          setSkillList(data.data);
-          localStorage.setItem('sojib_custom_skills', JSON.stringify(data.data));
-        }
-      } catch {}
-    };
-
-    fetchLiveSkills();
-  }, []);
-
-  const dynamicCategories: SkillCategory[] = [
-    {
-      id: 'frontend',
-      label: 'Frontend',
-      skills: skillList.filter(s => s.category === 'frontend'),
-    },
-    {
-      id: 'backend',
-      label: 'Backend & APIs',
-      skills: skillList.filter(s => s.category === 'backend'),
-    },
-    {
-      id: 'database',
-      label: 'Database & Auth',
-      skills: skillList.filter(s => s.category === 'database'),
-    },
-    {
-      id: 'devops',
-      label: 'DevOps & Cloud',
-      skills: skillList.filter(s => s.category === 'devops'),
-    },
-    {
-      id: 'ai-services',
-      label: 'AI & Services',
-      skills: skillList.filter(s => s.category === 'ai-services'),
-    },
-  ];
-
-  const activeCategory = dynamicCategories.find(c => c.id === activeTab) || dynamicCategories[0];
+function TechBadge({ skill }: { skill: Skill }) {
+  const match = resolveSkillIcon(skill);
+  const titleText = [skill.description, skill.repoProof ? `Proof: ${skill.repoProof}` : '']
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <section id="skills" className="section-padding relative overflow-hidden" ref={ref}>
-      {/* Background Ambience */}
-      <div className="absolute inset-0 grid-pattern opacity-30 pointer-events-none" aria-hidden="true" />
-      <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[300px] orb orb-violet opacity-15 pointer-events-none blur-3xl" />
-
-      <div className="container-custom relative z-10">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-10"
-        >
-          <div className="section-badge mx-auto w-fit mb-3">
-            <span>⚡</span> Technical Skills & Stack
-          </div>
-          <h2 className="section-heading">Production Tech Stack</h2>
-          <p className="section-subheading mx-auto text-center max-w-2xl">
-            Real-world technologies and tools battle-tested across my production repositories with authentic vector brand icons.
-          </p>
-        </motion.div>
-
-        {/* Tab Navigation */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="flex flex-wrap justify-center gap-2 mb-10"
-          role="tablist"
-          aria-label="Skill categories"
-        >
-          {dynamicCategories.map((cat) => {
-            const isActive = activeTab === cat.id;
-            return (
-              <motion.button
-                key={cat.id}
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                onClick={() => setActiveTab(cat.id)}
-                role="tab"
-                aria-selected={isActive}
-                aria-controls={`skills-panel-${cat.id}`}
-                id={`skills-tab-${cat.id}`}
-                className={`px-4 py-2 sm:px-5 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 flex items-center gap-2 border cursor-pointer ${
-                  isActive
-                    ? 'text-white border-primary shadow-[0_0_20px_rgba(124,58,237,0.4)]'
-                    : 'text-[var(--color-text-secondary)] border-[var(--color-border)] hover:text-[var(--color-text-primary)] hover:border-primary/40 bg-[var(--color-surface)]/60'
-                }`}
-                style={isActive ? {
-                  background: 'linear-gradient(135deg, #7C3AED 0%, #06B6D4 100%)',
-                } : undefined}
-              >
-                <span>{cat.label}</span>
-                <span className={`text-[11px] px-2 py-0.5 rounded-full font-mono ${
-                  isActive ? 'bg-white/20 text-white' : 'bg-white/5 text-[var(--color-text-secondary)]'
-                }`}>
-                  {cat.skills.length}
-                </span>
-              </motion.button>
-            );
-          })}
-        </motion.div>
-
-        {/* Clean Modern Skills Grid with Real Icons */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            transition={{ duration: 0.25 }}
-            id={`skills-panel-${activeTab}`}
-            role="tabpanel"
-            aria-labelledby={`skills-tab-${activeTab}`}
-            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
-          >
-            {activeCategory.skills.map((skill: Skill, i: number) => (
-              <motion.div
-                key={skill.name}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.25, delay: i * 0.02 }}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="group relative p-4 rounded-2xl bg-[var(--color-surface)]/80 backdrop-blur-md border border-[var(--color-border)] hover:border-[#06B6D4]/50 transition-all duration-300 shadow-sm hover:shadow-[0_8px_25px_rgba(6,182,212,0.18)] flex items-start gap-3.5"
-              >
-                {/* Glow on hover */}
-                <div 
-                  className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-10 transition-opacity duration-300 pointer-events-none"
-                  style={{ background: skill.color }}
-                />
-
-                {/* Tech Real Vector Brand Icon */}
-                <div 
-                  className="w-12 h-12 rounded-xl flex-shrink-0 flex items-center justify-center p-2.5 transition-transform duration-300 group-hover:scale-110 shadow-sm"
-                  style={{ 
-                    background: `${skill.color}15`, 
-                    border: `1px solid ${skill.color}35` 
-                  }}
-                >
-                  {getSkillRealIcon(skill.name, 26)}
-                </div>
-
-                {/* Info */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <h3 className="font-bold text-sm text-[var(--color-text-primary)] group-hover:text-[#06B6D4] transition-colors truncate">
-                      {skill.name}
-                    </h3>
-                    {skill.experienceLevel && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/5 text-gray-400 flex-shrink-0">
-                        {skill.experienceLevel}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-[var(--color-text-secondary)] leading-snug line-clamp-2">
-                    {skill.description}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-    </section>
+    <span
+      title={titleText}
+      className="inline-flex max-w-full items-center gap-2 rounded-md border border-border/60 bg-surface-elevated/40 px-2.5 py-1.5 text-xs sm:text-sm font-medium text-primary/90 transition-colors hover:border-accent/35 hover:bg-surface-elevated/75"
+    >
+      {match ? (
+        <span className="flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center">
+          <img
+            src={match.iconUrl}
+            alt=""
+            aria-hidden="true"
+            className={cn('h-full w-full object-contain', match.invertOnDark && 'invert')}
+            loading="lazy"
+          />
+        </span>
+      ) : (
+        <span className="flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center text-accent">
+          <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+      )}
+      <span className="break-words sm:whitespace-nowrap">{skill.name}</span>
+    </span>
   );
 }
+
+export const Skills = () => {
+  const { data } = useQuery({ queryKey: ['skills'], queryFn: getSkills, staleTime: 300000, retry: 1 });
+  const [activeTab, setActiveTab] = useState<string>('all');
+
+  const apiSkills: Skill[] = data?.data?.skills || [];
+  const activeSkills = apiSkills.length > 0 ? apiSkills : FALLBACK_SKILLS;
+
+  const categories = useMemo(() => {
+    const keys: CategoryKey[] = ['frontend', 'backend', 'database', 'devops', 'ai-services', 'tools'];
+
+    return keys
+      .map((key) => {
+        const meta = categoryMeta[key];
+        const items = activeSkills
+          .filter((s) => s.category === key)
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        return { key, ...meta, skills: items };
+      })
+      .filter((c) => c.skills.length > 0);
+  }, [activeSkills]);
+
+  const visibleCategories =
+    activeTab === 'all' ? categories : categories.filter((c) => c.key === activeTab);
+
+  return (
+    <section
+      id="skills"
+      className="relative scroll-mt-20 overflow-hidden border-t border-border/60 py-16 sm:py-20"
+    >
+      <div aria-hidden="true" className="tech-grid pointer-events-none absolute inset-0 opacity-70" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-[8%] h-72 w-72 rounded-full bg-accent/5 blur-[100px]"
+      />
+
+      <Container size="lg" className="relative">
+        <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl font-bold tracking-tight text-primary sm:text-4xl lg:text-5xl">
+              Skills &amp; Tech Stack
+            </h2>
+            <div className="mt-3 h-1 w-20 rounded-full bg-accent" />
+            <p className="mt-5 text-base leading-relaxed text-secondary sm:text-lg">
+              {activeSkills.length} production technologies across Frontend, Backend &amp; APIs, Database &amp; Auth, DevOps &amp; Cloud, and AI &amp; Services.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab('all')}
+              className={cn(
+                'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
+                activeTab === 'all'
+                  ? 'border-accent/40 bg-accent-subtle text-accent'
+                  : 'border-border bg-surface text-secondary hover:border-accent/30 hover:text-primary'
+              )}
+            >
+              All ({activeSkills.length})
+            </button>
+            {categories.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                onClick={() => setActiveTab(c.key)}
+                className={cn(
+                  'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
+                  activeTab === c.key
+                    ? 'border-accent/40 bg-accent-subtle text-accent'
+                    : 'border-border bg-surface text-secondary hover:border-accent/30 hover:text-primary'
+                )}
+              >
+                {c.title} ({c.skills.length})
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {visibleCategories.map((category) => {
+            const Icon = category.icon;
+            return (
+              <article
+                key={category.key}
+                className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border/60 bg-gradient-to-br from-surface/95 via-surface/75 to-surface-muted/45 p-6 shadow-sm transition-colors duration-300 hover:border-accent/25"
+              >
+                <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [background:radial-gradient(420px_circle_at_18%_0%,rgb(var(--accent)/0.07),transparent_62%)]" />
+
+                <div className="relative flex items-start gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-accent/30 bg-accent-subtle/30 text-accent shadow-glow">
+                    <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+
+                  <div className="min-w-0 pt-0.5">
+                    <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                      <h3 className="text-lg font-semibold tracking-tight text-primary">
+                        {category.title}
+                      </h3>
+                      <span className={cn('text-sm font-medium', levelStyles[category.level])}>
+                        ({category.level})
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm leading-relaxed text-secondary">
+                      {category.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="relative mt-5 flex flex-wrap gap-2">
+                  {category.skills.map((skill) => (
+                    <TechBadge key={skill._id || skill.name} skill={skill} />
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </Container>
+    </section>
+  );
+};

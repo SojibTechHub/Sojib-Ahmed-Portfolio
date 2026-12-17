@@ -1,6 +1,4 @@
-// Authentic Verified Certificates & Credentials
-module.exports = [
-  // SECTOR 1: INDUSTRY APPOINTMENTS & INTERNSHIPS
+export const defaultCertificates = [
   {
     id: 'flyrank-offer-letter',
     title: 'Full Stack Web Development Appointment',
@@ -18,7 +16,6 @@ module.exports = [
     featured: true,
     category: 'internship',
     sectorLabel: 'Industry Appointment & Offer Letter',
-    order: 1,
   },
   {
     id: 'datheon-internship',
@@ -37,10 +34,7 @@ module.exports = [
     featured: true,
     category: 'internship',
     sectorLabel: 'Industry Engineering Internship',
-    order: 2,
   },
-
-  // SECTOR 2: PROGRAMMING HERO CREDENTIALS
   {
     id: 'ph-recommendation-letter',
     title: 'Official Letter of Recommendation',
@@ -58,7 +52,6 @@ module.exports = [
     featured: true,
     category: 'ph-certification',
     sectorLabel: 'Programming Hero Recommendation',
-    order: 3,
   },
   {
     id: 'ph-complete-web-dev',
@@ -77,6 +70,7 @@ module.exports = [
     featured: true,
     category: 'ph-certification',
     sectorLabel: 'Programming Hero Course Certification',
-    order: 4,
   },
 ];
+
+export default defaultCertificates;

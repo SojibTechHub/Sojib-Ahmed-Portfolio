@@ -1,90 +1,77 @@
-import { motion } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
-import { Star } from 'lucide-react';
-import { testimonials } from '../../data/testimonials';
+import { useQuery } from '@tanstack/react-query';
+import { Star, Quote } from 'lucide-react';
+import api from '../../api/axiosInstance';
+import { Container } from '../ui/Container';
+import { SectionHeading } from '../ui/SectionHeading';
+import { Testimonial } from '../../types';
+import { getInitials } from '../../utils/helpers';
 
-export default function Testimonials() {
-  const [ref, inView] = useInView({ threshold: 0.1, triggerOnce: true });
+const isImageUrl = (val?: string) => Boolean(val && (val.startsWith('http') || val.startsWith('/')));
+
+export const Testimonials = () => {
+  const { data } = useQuery({
+    queryKey: ['testimonials'],
+    queryFn: () => api.get('/testimonials').then((r) => r.data),
+    staleTime: 300000,
+    retry: 1,
+  });
+
+  const testimonials: Testimonial[] = Array.isArray(data?.data) ? data.data : [];
+
+  if (testimonials.length === 0) return null;
 
   return (
-    <section id="testimonials" className="section-padding relative overflow-hidden" ref={ref}>
-      <div className="absolute inset-0 grid-pattern opacity-20" aria-hidden="true" />
-      <div className="absolute top-0 right-1/4 w-80 h-80 orb orb-violet opacity-10" aria-hidden="true" />
+    <section id="testimonials" className="scroll-mt-20 py-20 border-t border-border/60">
+      <Container size="lg">
+        <SectionHeading
+          eyebrow="Feedback"
+          title="Client Testimonials"
+          description="What clients and collaborators say about working together."
+        />
 
-      <div className="container-custom relative z-10">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-14"
-        >
-          <div className="section-badge mx-auto w-fit mb-3">
-            <span>💬</span> Testimonials
-          </div>
-          <h2 className="section-heading">What People Say</h2>
-          <p className="section-subheading mx-auto text-center">
-            Feedback from instructors, peers, and collaborators in the developer community.
-          </p>
-        </motion.div>
-
-        {/* Testimonials grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
-          {testimonials.map((t, i) => (
-            <motion.div
-              key={t.id}
-              initial={{ opacity: 0, y: 40 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              whileHover={{ scale: 1.02, y: -4 }}
-              className="card p-8 flex flex-col h-full relative"
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {testimonials.map((t) => (
+            <article
+              key={t._id}
+              className="group relative flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 transition-all duration-300 hover:border-accent/40 hover:shadow-glow"
             >
-              {/* Stars */}
-              <div className="flex items-center gap-1 mb-3">
-                {Array.from({ length: t.rating }).map((_, si) => (
-                  <Star key={si} size={12} className="fill-[#F59E0B] text-[#F59E0B]" />
-                ))}
-              </div>
+              <div>
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 rounded-full border border-accent/30 bg-accent-subtle flex items-center justify-center text-sm font-bold text-accent shrink-0 overflow-hidden">
+                      {isImageUrl(t.avatar) ? (
+                        <img src={t.avatar} alt={t.name} className="w-full h-full object-cover" />
+                      ) : (
+                        t.avatar || getInitials(t.name)
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-sm text-primary truncate">{t.name}</h3>
+                      <p className="text-xs font-mono text-secondary-muted truncate">
+                        {t.role}
+                        {t.company ? ` · ${t.company}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <Quote className="w-5 h-5 text-accent/30 shrink-0" />
+                </div>
 
-              {/* Quote */}
-              <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed flex-1 mb-4">
-                "{t.quote}"
-              </p>
+                <div className="flex gap-1 mb-3">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      size={14}
+                      className={i < t.rating ? 'text-amber-400 fill-amber-400' : 'text-border'}
+                    />
+                  ))}
+                </div>
 
-              {/* Author */}
-              <div className="flex items-center gap-2.5 pt-3 border-t border-[rgba(124,58,237,0.1)]">
-                {/* Avatar */}
-                <div className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0"
-                  style={{ background: 'linear-gradient(135deg, #7C3AED, #06B6D4)' }}>
-                  {t.avatar}
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-[var(--color-text-primary)]">{t.name}</div>
-                  <div className="text-[10px] text-[var(--color-text-secondary)]">{t.role} · {t.company}</div>
-                </div>
-                <div className="ml-auto">
-                  <span className="text-[9px] font-medium px-1.5 py-0.5 rounded-full"
-                    style={{ background: 'rgba(124,58,237,0.1)', color: '#8B5CF6', border: '1px solid rgba(124,58,237,0.2)' }}>
-                    {t.relation}
-                  </span>
-                </div>
+                <p className="text-sm text-secondary leading-relaxed">&ldquo;{t.review}&rdquo;</p>
               </div>
-            </motion.div>
+            </article>
           ))}
         </div>
-
-        {/* Summary */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="text-center mt-12"
-        >
-          <p className="text-sm text-[var(--color-text-secondary)]">
-            All reviews are from real interactions in the Programming Hero community and developer circles.
-          </p>
-        </motion.div>
-      </div>
+      </Container>
     </section>
   );
-}
+};
