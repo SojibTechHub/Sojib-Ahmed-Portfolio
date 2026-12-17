@@ -1,222 +1,275 @@
-import { motion } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
-import { MapPin, Code2, Brain, Heart, Rocket, CheckCircle2, FileText, Mail } from 'lucide-react';
-import { FaGithub, FaLinkedinIn } from 'react-icons/fa6';
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' as const } },
-};
-
-const stagger = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.1 } },
-};
+import { useState } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  Compass,
+  Sparkles,
+  Code2,
+  GraduationCap,
+  Download,
+  MapPin,
+  Brain,
+  Heart,
+  Rocket,
+  CheckCircle2,
+  Github,
+  Linkedin,
+  Mail,
+} from 'lucide-react';
+import { Container } from '../ui/Container';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
+import { useProfile } from '../../hooks/useProfile';
+import { scrollToSection } from '../../utils/helpers';
 
 const traits = [
-  { icon: Code2, color: '#7C3AED', title: 'Who I Am', desc: 'A dedicated Full Stack Developer from Rangpur, Bangladesh with a passion for building products that matter.' },
-  { icon: Brain, color: '#06B6D4', title: 'How I Think', desc: 'I approach problems systematically — breaking complex challenges into clean, maintainable solutions.' },
-  { icon: Heart, color: '#EC4899', title: 'Why I Care', desc: 'I believe great software is about the people using it. UX is never an afterthought in my work.' },
-  { icon: Rocket, color: '#10B981', title: 'What Drives Me', desc: "Commitment to real-world impact. I don't build for demos — I build for users and production." },
+  {
+    icon: Code2,
+    title: 'Who I Am',
+    desc: 'A dedicated Full Stack Developer from Rangpur, Bangladesh with a passion for building products that matter.',
+  },
+  {
+    icon: Brain,
+    title: 'How I Think',
+    desc: 'I approach problems systematically — breaking complex challenges into clean, maintainable solutions.',
+  },
+  {
+    icon: Heart,
+    title: 'Why I Care',
+    desc: 'I believe great software is about the people using it. UX is never an afterthought in my work.',
+  },
+  {
+    icon: Rocket,
+    title: 'What Drives Me',
+    desc: "Commitment to real-world impact. I don't build for demos — I build for users and production.",
+  },
 ];
 
-export default function About() {
-  const [ref, inView] = useInView({ threshold: 0.1, triggerOnce: true });
+export const About = () => {
+  const { profile } = useProfile();
+  const [imgError, setImgError] = useState(false);
+  const scrollTo = (id: string) => scrollToSection(id);
+  const featuredMilestones = (profile.milestones || []).slice(0, 4);
 
   return (
-    <section id="about" className="section-padding relative overflow-hidden" ref={ref}>
-      {/* Background */}
-      <div className="absolute top-0 right-0 w-96 h-96 orb orb-violet opacity-10" aria-hidden="true" />
+    <section id="about" className="scroll-mt-20 py-20 sm:py-24 border-t border-border/60">
+      <Container size="lg">
+        <div className="mb-12 max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono uppercase tracking-widest text-accent bg-accent-subtle border border-accent/20 mb-4">
+            <Compass className="w-3.5 h-3.5" />
+            <span>About Me</span>
+          </div>
 
-      <div className="container-custom">
-        {/* Section Header */}
-        <motion.div
-          variants={stagger}
-          initial="hidden"
-          animate={inView ? 'visible' : 'hidden'}
-          className="text-center mb-10 sm:mb-14"
-        >
-          <motion.div variants={fadeUp} className="section-badge mx-auto w-fit">
-            <span>👤</span> About Me
-          </motion.div>
-          <motion.h2 variants={fadeUp} className="section-heading mt-2">
-            About My Development Journey.
-          </motion.h2>
-          <motion.p variants={fadeUp} className="section-subheading mx-auto text-center">
-            A project-driven Full-Stack Developer focused on building scalable, real-world web applications.
-          </motion.p>
-        </motion.div>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-primary leading-tight">
+            {profile.aboutHeadline}{' '}
+            <span className="text-accent">{profile.aboutHeadlineAccent}</span>
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-secondary leading-relaxed">
+            {profile.role} · {profile.location}
+          </p>
+        </div>
 
-        {/* Main content */}
-        <div className="grid lg:grid-cols-5 gap-10 lg:gap-14 items-start">
-          {/* Left: Profile */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="lg:col-span-2"
-          >
-            {/* Avatar */}
-            <div className="relative mb-8">
-              <motion.div
-                whileHover={{ scale: 1.02 }}
-                className="relative w-full max-w-sm mx-auto lg:mx-0"
-              >
-                {/* Glow border */}
-                <div className="absolute -inset-1 rounded-3xl opacity-70 blur-md"
-                  style={{ background: 'linear-gradient(135deg, #7C3AED, #06B6D4, #10B981)' }} />
-                
-                <div className="relative rounded-3xl overflow-hidden aspect-[4/5] p-1 bg-gradient-to-b from-[rgba(124,58,237,0.3)] to-[rgba(6,182,212,0.2)] shadow-2xl">
-                  {/* Profile Image with crisp rendering */}
-                  <div className="w-full h-full relative rounded-2xl overflow-hidden bg-[#050508]">
-                    <img
-                      src="/images/hero.jpg"
-                      alt="Sojib Ahmed - Full Stack Developer"
-                      className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105"
-                    />
-                    {/* Subtle bottom gradient vignette */}
-                    <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#050508]/80 to-transparent pointer-events-none" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left: Portrait + Direct Links + Quick Info (From Live Repo) */}
+          <div className="lg:col-span-5 space-y-5">
+            <div className="relative max-w-sm">
+              <div className="relative overflow-hidden rounded-2xl border border-accent/30 bg-surface shadow-glow aspect-[4/4.3]">
+                {!imgError ? (
+                  <img
+                    src={profile.photo}
+                    alt={`${profile.name} - Full Stack Developer`}
+                    onError={() => setImgError(true)}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-surface-muted text-4xl font-bold text-accent">
+                    {profile.name.slice(0, 2).toUpperCase()}
                   </div>
+                )}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-background/90 to-transparent" />
+                <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-background/85 px-3 py-1 text-xs font-mono text-accent backdrop-blur-sm">
+                  <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
+                  <span>{profile.availability ? 'Available for Hire' : 'Ongoing Projects'}</span>
                 </div>
-
-                {/* Status badge */}
-                <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2.5 px-6 py-2.5 rounded-full glass border border-[rgba(16,185,129,0.4)] shadow-xl whitespace-nowrap">
-                  <div className="status-dot" />
-                  <span className="text-sm font-semibold text-[#10B981]">Available for Hire</span>
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Direct Connect & Resume Links (Beautifully Arranged Under Profile Picture) */}
-            <div className="mt-8 mb-6 max-w-sm mx-auto lg:mx-0">
-              <div className="grid grid-cols-2 gap-2.5">
-                {/* GitHub */}
-                <a
-                  href="https://github.com/SojibTechHub"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-white/25 text-gray-200 hover:text-white text-xs font-semibold transition-all shadow-md hover:scale-[1.02] cursor-pointer"
-                  title="GitHub Profile"
-                >
-                  <FaGithub size={15} className="text-white group-hover:scale-110 transition-transform" />
-                  <span>GitHub</span>
-                </a>
-
-                {/* LinkedIn */}
-                <a
-                  href="https://www.linkedin.com/in/sojib-ahmed-shorif"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#0077B5]/15 hover:bg-[#0077B5]/25 border border-[#0077B5]/30 hover:border-[#0077B5]/60 text-[#38BDF8] hover:text-white text-xs font-semibold transition-all shadow-md hover:scale-[1.02] cursor-pointer"
-                  title="LinkedIn Profile"
-                >
-                  <FaLinkedinIn size={14} className="group-hover:scale-110 transition-transform" />
-                  <span>LinkedIn</span>
-                </a>
-
-                {/* Email */}
-                <a
-                  href="mailto:sojibahmedshorif998@gmail.com"
-                  className="group flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 hover:border-purple-500/60 text-purple-300 hover:text-white text-xs font-semibold transition-all shadow-md hover:scale-[1.02] cursor-pointer"
-                  title="Email: sojibahmedshorif998@gmail.com"
-                >
-                  <Mail size={14} className="group-hover:scale-110 transition-transform" />
-                  <span>Email</span>
-                </a>
-
-                {/* Official Full-Stack Resume */}
-                <a
-                  href="/resume.pdf"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#06B6D4]/20 to-[#10B981]/20 hover:from-[#06B6D4]/30 hover:to-[#10B981]/30 border border-[#06B6D4]/40 hover:border-[#10B981]/60 text-[#22D3EE] hover:text-white text-xs font-bold transition-all shadow-md hover:scale-[1.02] cursor-pointer"
-                  title="View Official Full-Stack Resume (Google Drive)"
-                >
-                  <FileText size={14} className="group-hover:scale-110 transition-transform text-[#22D3EE]" />
-                  <span>Resume</span>
-                </a>
               </div>
             </div>
 
-            {/* Quick info */}
-            <div className="mt-8 space-y-3">
+            <div className="grid grid-cols-2 gap-2.5 max-w-sm">
+              {profile.github && (
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface/80 px-3 py-2 text-xs font-medium text-primary hover:border-accent/40 hover:text-accent transition-colors"
+                >
+                  <Github className="w-3.5 h-3.5 text-accent" />
+                  <span>GitHub</span>
+                </a>
+              )}
+              {profile.linkedin && (
+                <a
+                  href={profile.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface/80 px-3 py-2 text-xs font-medium text-primary hover:border-accent/40 hover:text-accent transition-colors"
+                >
+                  <Linkedin className="w-3.5 h-3.5 text-accent" />
+                  <span>LinkedIn</span>
+                </a>
+              )}
+              {profile.whatsapp && (
+                <a
+                  href={profile.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface/80 px-3 py-2 text-xs font-medium text-primary hover:border-accent/40 hover:text-accent transition-colors"
+                >
+                  <WhatsAppIcon className="w-3.5 h-3.5 text-accent" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
+              {profile.email && (
+                <a
+                  href={`mailto:${profile.email}`}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface/80 px-3 py-2 text-xs font-medium text-primary hover:border-accent/40 hover:text-accent transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5 text-accent" />
+                  <span>Email</span>
+                </a>
+              )}
+            </div>
+
+            <div className="space-y-2.5 max-w-sm">
               {[
-                { icon: MapPin, label: 'Location', value: 'Rangpur, Bangladesh' },
-                { icon: Code2, label: 'Core Specialization', value: 'Full Stack Development' },
+                { icon: MapPin, label: 'Location', value: profile.location },
+                { icon: Code2, label: 'Core Specialization', value: profile.role },
                 { icon: Rocket, label: 'Architecture', value: 'Production MERN & Next.js Systems' },
-                { icon: CheckCircle2, label: 'Current Status', value: 'Available for Hire' },
-              ].map(({ icon: Icon, label, value }, idx) => (
-                <div key={`${label}-${idx}`} className="flex items-center gap-4 p-4 rounded-xl"
-                  style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
-                  <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
-                    style={{ background: 'rgba(124,58,237,0.1)' }}>
-                    <Icon size={18} className="text-[#8B5CF6]" />
+                { icon: CheckCircle2, label: 'Status', value: profile.availability ? 'Available for Hire' : 'Busy' },
+              ].map(({ icon: Icon, label, value }) => (
+                <div
+                  key={label}
+                  className="flex items-center gap-3 rounded-xl border border-border bg-surface/70 px-3.5 py-2.5"
+                >
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-subtle text-accent">
+                    <Icon className="h-4 w-4" />
                   </div>
-                  <div>
-                    <div className="text-sm text-[var(--color-text-secondary)]">{label}</div>
-                    <div className="text-base font-semibold text-[var(--color-text-primary)]">{value}</div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-mono text-secondary-muted">{label}</p>
+                    <p className="text-xs sm:text-sm font-semibold text-primary truncate">{value}</p>
                   </div>
                 </div>
               ))}
             </div>
-          </motion.div>
 
-          {/* Right: Content */}
-          <motion.div
-            variants={stagger}
-            initial="hidden"
-            animate={inView ? 'visible' : 'hidden'}
-            className="lg:col-span-3 space-y-12"
-          >
-            {/* Intro paragraph */}
-            <motion.div variants={fadeUp} className="space-y-4">
-              <p className="text-base sm:text-lg text-[var(--color-text-secondary)] leading-relaxed">
-                I'm <span className="text-[var(--color-text-primary)] font-semibold">Sojib Ahmed</span>, a Full-Stack Developer specialized in enterprise MERN & Next.js architectures, real-time WebSockets, and scalable cloud systems. I build high-performance production systems with hands-on experience in React, Next.js, Node.js, TypeScript, REST APIs, authentication, databases, real-time applications, AI integrations, and deployment.
-              </p>
-              <p className="text-base sm:text-lg text-[var(--color-text-secondary)] leading-relaxed">
-                I enjoy turning ideas into practical, scalable, and user-focused applications while continuously improving my problem-solving and software engineering skills.
-              </p>
-            </motion.div>
+            <div className="pt-1 flex flex-wrap items-center gap-4">
+              <a
+                href={profile.resumeDownloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-accent-solid px-4 text-sm font-medium text-accent-text shadow-glow transition-all duration-200 hover:bg-accent-solid-hover"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download Resume</span>
+              </a>
 
-            {/* Traits grid */}
-            <motion.div variants={stagger} className="grid sm:grid-cols-2 gap-8">
-              {traits.map(({ icon: Icon, color, title, desc }) => (
-                <motion.div
-                  key={title}
-                  variants={fadeUp}
-                  whileHover={{ scale: 1.02, y: -4 }}
-                  className="card p-8"
-                >
-                  <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 flex-shrink-0"
-                    style={{ background: `${color}15`, border: `1px solid ${color}30` }}>
-                    <Icon size={20} style={{ color }} />
-                  </div>
-                  <h3 className="text-lg font-bold text-[var(--color-text-primary)] mb-2">{title}</h3>
-                  <p className="text-base text-[var(--color-text-secondary)] leading-relaxed">{desc}</p>
-                </motion.div>
+              <button
+                type="button"
+                onClick={() => scrollTo('projects')}
+                className="inline-flex items-center gap-2 text-sm font-medium text-secondary hover:text-accent transition-colors"
+              >
+                View Projects
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Right: Intro, Traits, Highlights & Milestones */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="space-y-3 text-sm sm:text-base text-secondary leading-relaxed">
+              <p>{profile.aboutIntro}</p>
+              {profile.codingJourney.split('\n\n').slice(0, 1).map((para, i) => (
+                <p key={i}>{para}</p>
               ))}
-            </motion.div>
+            </div>
 
-            {/* What makes me different */}
-            <motion.div variants={fadeUp} className="highlight-box">
-              <h3 className="text-sm font-bold text-[var(--color-text-primary)] mb-2">What Makes Me Different</h3>
-              <ul className="space-y-2">
-                {[
-                  "I build for real users, not just to complete tasks",
-                  "Clean, documented, maintainable code is non-negotiable",
-                  "I stay current with the latest web technologies & best practices",
-                  "I communicate proactively and meet deadlines consistently",
-                ].map((point) => (
-                  <li key={point} className="flex items-start gap-2 text-sm text-[var(--color-text-secondary)]">
-                    <CheckCircle2 size={14} className="text-[#10B981] mt-0.5 flex-shrink-0" />
-                    {point}
-                  </li>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {traits.map(({ icon: Icon, title, desc }) => (
+                <div
+                  key={title}
+                  className="rounded-xl border border-border bg-surface/85 p-5 hover:border-accent/40 transition-colors"
+                >
+                  <div className="mb-2.5 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent-subtle text-accent border border-accent/20">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-sm font-bold text-primary mb-1">{title}</h3>
+                  <p className="text-xs text-secondary leading-relaxed">{desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="relative p-6 sm:p-7 rounded-2xl border border-border bg-surface shadow-glow space-y-6">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-accent">
+                    <BookOpen className="w-4 h-4" />
+                    <span className="text-xs font-mono uppercase tracking-widest">
+                      Growth &amp; Progress
+                    </span>
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-bold text-primary">
+                    Learning Milestones
+                  </h3>
+                </div>
+                <div className="hidden sm:flex items-center justify-center w-10 h-10 rounded-xl bg-accent-subtle text-accent border border-accent/20">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+              </div>
+
+              <div className="relative space-y-5">
+                <div className="absolute left-[5px] top-2 bottom-3 w-px bg-border" />
+                {featuredMilestones.map((milestone, index) => (
+                  <div key={milestone.id || `${milestone.phase}-${index}`} className="relative pl-7 group">
+                    <span
+                      className={`absolute left-0 top-1.5 w-[11px] h-[11px] rounded-full border-2 transition-all duration-300 ${
+                        index === 0
+                          ? 'bg-accent border-accent shadow-[0_0_12px_rgb(var(--accent))]'
+                          : 'bg-surface border-accent group-hover:bg-accent'
+                      }`}
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-accent">
+                        {milestone.phase}
+                      </span>
+                      <span className="text-[11px] font-mono text-secondary-muted">
+                        {milestone.period}
+                      </span>
+                    </div>
+                    <h4 className="text-sm font-semibold text-primary mt-0.5 group-hover:text-accent transition-colors">
+                      {milestone.title}
+                    </h4>
+                    <p className="text-xs text-secondary leading-relaxed mt-0.5 line-clamp-2">
+                      {milestone.description}
+                    </p>
+                  </div>
                 ))}
-              </ul>
-            </motion.div>
-          </motion.div>
+              </div>
+
+              <div className="pt-4 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2 text-xs font-mono text-secondary-muted">
+                  <GraduationCap className="w-4 h-4" />
+                  SSC (GPA 4.50) &middot; HSC Science &middot; Programming Hero Batch 13
+                </span>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('certificates')}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                >
+                  Verified Credentials <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
-}
+};

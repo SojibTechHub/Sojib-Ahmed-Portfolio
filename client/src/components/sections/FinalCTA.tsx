@@ -1,83 +1,53 @@
-import { motion } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
+import { Container } from '../ui/Container';
+import { useProfile } from '../../hooks/useProfile';
+import { scrollToSection } from '../../utils/helpers';
 
-export default function FinalCTA() {
-  const [ref, inView] = useInView({ threshold: 0.3, triggerOnce: true });
+export const FinalCTA = () => {
+  const { profile } = useProfile();
 
   return (
-    <section className="relative py-16 sm:py-20 overflow-hidden" ref={ref}>
-      {/* Background */}
-      <div className="absolute inset-0"
-        style={{ background: 'radial-gradient(ellipse at center, rgba(124,58,237,0.1) 0%, transparent 60%)' }} />
-      <div className="absolute inset-0 grid-pattern opacity-30" aria-hidden="true" />
-      
-      <div className="absolute top-1/2 left-1/2 w-96 h-96 orb orb-violet opacity-15 -translate-x-1/2 -translate-y-1/2" aria-hidden="true" />
+    <section className="relative overflow-hidden border-t border-border/60 py-16 sm:py-20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(56,189,248,0.1)_0%,transparent_65%)]"
+      />
 
-      <div className="container-custom relative z-10 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-        >
-          {/* Badge */}
-          <div className="section-badge mx-auto w-fit mb-6">
-            <div className="status-dot" />
-            Let's Collaborate
+      <Container size="lg" className="relative text-center">
+        <div className="mx-auto max-w-3xl rounded-3xl border border-border bg-gradient-to-b from-surface to-surface-muted p-8 sm:p-12 shadow-glow">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-widest text-accent bg-accent-subtle border border-accent/20 mb-5">
+            <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
+            <span>Let&apos;s Collaborate</span>
           </div>
 
-          {/* Heading */}
-          <h2 className="text-[clamp(32px,5vw,60px)] font-black leading-tight tracking-tight text-[var(--color-text-primary)] mb-6">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-primary leading-tight">
             Ready to Build Something <span className="gradient-text">High-Impact?</span>
           </h2>
 
-          <p className="text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto mb-10 leading-relaxed">
-            Whether you're hiring a dedicated Full-Stack Engineer for your engineering team or need an architect to scale your web systems — let's connect and create something remarkable.
+          <p className="mt-4 text-sm sm:text-base text-secondary leading-relaxed max-w-2xl mx-auto">
+            Whether you&apos;re hiring a dedicated Full-Stack Engineer for your engineering team or need an architect to scale your web systems — let&apos;s connect and create something remarkable.
           </p>
 
-          {/* CTAs */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <motion.button
-              whileHover={{ scale: 1.04, boxShadow: '0 12px 40px rgba(124,58,237,0.5)' }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-              className="btn-primary text-base px-8 py-4"
-              id="finalcta-start-project"
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => scrollToSection('contact')}
+              className="w-full sm:w-auto inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[linear-gradient(180deg,#3b9bff_0%,#1565e8_100%)] px-6 text-sm font-semibold text-[#031024] shadow-[0_10px_30px_-10px_rgba(59,130,246,0.85)] hover:brightness-110 transition-all"
             >
-              Start a Project
-              <ArrowRight size={18} />
-            </motion.button>
+              <span>Start a Project</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
 
-            <motion.a
-              href="mailto:sojibahmedshorif998@gmail.com"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
-              className="btn-secondary text-base px-8 py-4"
-              id="finalcta-lets-talk"
+            <a
+              href={`mailto:${profile.email}`}
+              className="w-full sm:w-auto inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-surface px-6 text-sm font-semibold text-primary hover:border-accent/50 hover:text-accent transition-colors"
             >
-              Let's Talk
-            </motion.a>
+              <Mail className="w-4 h-4 text-accent" />
+              <span>Let&apos;s Talk</span>
+            </a>
           </div>
-
-          {/* Subtle divider */}
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={inView ? { scaleX: 1 } : {}}
-            transition={{ duration: 1, delay: 0.5 }}
-            className="mt-16 h-px max-w-xs mx-auto"
-            style={{ background: 'linear-gradient(90deg, transparent, rgba(124,58,237,0.5), transparent)' }}
-          />
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={inView ? { opacity: 1 } : {}}
-            transition={{ duration: 0.6, delay: 0.8 }}
-            className="mt-4 text-sm text-[var(--color-text-secondary)]"
-          >
-            You scrolled all the way down! Here's a cookie 🍪 — open to new opportunities!
-          </motion.p>
-        </motion.div>
-      </div>
+        </div>
+      </Container>
     </section>
   );
-}
+};

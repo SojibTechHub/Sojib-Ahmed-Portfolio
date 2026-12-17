@@ -1,276 +1,235 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Download, FileText, ArrowUpRight, Mail } from 'lucide-react';
-import { FaGithub, FaLinkedinIn, FaWhatsapp } from 'react-icons/fa6';
+import { useEffect, useCallback } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, ArrowUpRight, FileText } from 'lucide-react';
+import { RootState } from '../../store/store';
+import { setScrolled, toggleMobileMenu, setMobileMenu, setActiveSection } from '../../store/uiSlice';
+import { useProfile } from '../../hooks/useProfile';
+import { lockScrollSpyTemporarily } from '../../hooks/useScrollSpy';
+import { NAV_LINKS } from '../../utils/constants';
+import { SectionVisibility } from '../../types';
+import { cn, scrollToSection } from '../../utils/helpers';
 
-const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Services', href: '#services' },
-  { label: 'Certificates', href: '#certificates' },
-  { label: 'Contact', href: '#contact' },
-];
+export const Navbar = () => {
+  const dispatch = useDispatch();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { isScrolled, showMobileMenu, activeSection } = useSelector((s: RootState) => s.ui);
+  const { profile } = useProfile();
 
-export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
+  const visibleLinks = NAV_LINKS.filter((link) => {
+    const id = link.href.replace('#', '');
+    if (id === 'hero') return true;
+    const key = id as keyof SectionVisibility;
+    return profile.sectionVisibility[key] !== false;
+  });
+
+  const activeLinkLabel =
+    visibleLinks.find((item) => item.href.replace('#', '') === activeSection)?.label || 'Home';
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-
-      const scrollPos = window.scrollY + 160;
-      for (let i = navLinks.length - 1; i >= 0; i--) {
-        const id = navLinks[i].href.replace('#', '');
-        const el = document.getElementById(id);
-        if (el && scrollPos >= el.offsetTop) {
-          setActiveSection(id);
-          break;
-        }
-      }
+      dispatch(setScrolled(window.scrollY > 24));
     };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [dispatch]);
 
-  const handleNavClick = (href: string) => {
-    setMenuOpen(false);
-    const id = href.replace('#', '');
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
+  const handleNavClick = useCallback(
+    (href: string) => {
+      const targetId = href.replace(/^#/, '');
+      dispatch(setMobileMenu(false));
+      dispatch(setActiveSection(targetId));
+      lockScrollSpyTemporarily(950);
+
+      if (location.pathname !== '/') {
+        navigate('/', { state: { scrollTo: href } });
+        return;
+      }
+      scrollToSection(href);
+    },
+    [dispatch, location.pathname, navigate]
+  );
 
   return (
     <>
-      <motion.header
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
-        className={`fixed top-0 left-0 right-0 z-[9000] transition-all duration-300 ${
-          scrolled
-            ? 'bg-[#030712]/92 backdrop-blur-xl border-b border-[rgba(255,255,255,0.08)] shadow-xl shadow-black/40 py-2.5'
-            : 'bg-transparent py-4'
-        }`}
-      >
-        <div className="container-custom">
-          <nav className="flex items-center justify-between" aria-label="Main navigation">
-            {/* Left: Brand / Logo */}
-            <motion.a
-              id="nav-logo"
-              href="#home"
-              onClick={() => handleNavClick('#home')}
-              className="relative flex items-center gap-3 group cursor-pointer"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              aria-label="Sojib Ahmed - Home"
-            >
-              <div className="relative w-10 h-10 rounded-xl p-[1.5px] bg-gradient-to-tr from-[#7C3AED] via-[#06B6D4] to-[#10B981] shadow-md shadow-[rgba(124,58,237,0.3)] flex-shrink-0">
-                <div className="w-full h-full bg-[#050508] rounded-[10px] overflow-hidden flex items-center justify-center relative">
-                  <img
-                    src="/images/hero.jpg"
-                    alt="Sojib Ahmed"
-                    className="w-full h-full object-cover object-top"
-                  />
-                </div>
-              </div>
-              <div className="flex flex-col justify-center">
-                <div className="text-[14px] sm:text-[15px] font-bold text-white group-hover:text-[#22D3EE] transition-colors leading-tight flex items-center gap-1.5">
-                  Sojib Ahmed
-                  <span className="w-2 h-2 rounded-full bg-[#10B981] inline-block shadow-[0_0_8px_#10B981] animate-pulse" />
-                </div>
-                <div className="text-[11px] font-medium text-[var(--color-text-secondary)] tracking-wide mt-0.5">
-                  Full Stack Developer
-                </div>
-              </div>
-            </motion.a>
-
-            {/* Middle: Desktop Nav Links Pill */}
-            <div className="hidden lg:flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0B1120]/80 border border-[rgba(255,255,255,0.06)] shadow-inner">
-              {navLinks.map((link) => {
-                const id = link.href.replace('#', '');
-                const isActive = activeSection === id;
-                return (
-                  <button
-                    key={link.label}
-                    onClick={() => handleNavClick(link.href)}
-                    className={`relative px-3 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 cursor-pointer ${
-                      isActive
-                        ? 'text-white'
-                        : 'text-[#9CA3AF] hover:text-white hover:bg-white/5'
-                    }`}
-                    aria-current={isActive ? 'page' : undefined}
-                  >
-                    {isActive && (
-                      <motion.div
-                        layoutId="nav-pill"
-                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#7C3AED]/80 to-[#06B6D4]/80 shadow-md shadow-[#7C3AED]/20"
-                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                      />
-                    )}
-                    <span className="relative z-10">{link.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Right: Actions */}
-            <div className="flex items-center gap-2.5">
-
-              {/* Recruiter Instant Contact / Hire Me */}
-              <motion.a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#10B981] bg-[#10B981]/15 border border-[#10B981]/35 hover:bg-[#10B981]/25 hover:border-[#10B981]/60 transition-all cursor-pointer shadow-sm"
-              >
-                <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
-                <span>Hire Me</span>
-              </motion.a>
-
-              {/* View Resume CTA */}
-              <motion.a
-                href="/resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.04, boxShadow: '0 0 24px rgba(6,182,212,0.45)' }}
-                whileTap={{ scale: 0.96 }}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-lg transition-all cursor-pointer"
-                style={{ background: 'linear-gradient(135deg, #7C3AED 0%, #06B6D4 100%)' }}
-                aria-label="View Resume"
-              >
-                <FileText size={13} />
-                <span>View Resume</span>
-                <ArrowUpRight size={12} className="opacity-80" />
-              </motion.a>
-
-              {/* Mobile Menu Toggle Button */}
-              <motion.button
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.92 }}
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-[#0B1120] border border-[rgba(255,255,255,0.08)] text-[var(--color-text-secondary)] hover:text-white hover:border-[#06B6D4] transition-all"
-                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-                aria-expanded={menuOpen}
-              >
-                {menuOpen ? <X size={20} /> : <Menu size={20} />}
-              </motion.button>
-            </div>
-          </nav>
-        </div>
-      </motion.header>
-
-      {/* Mobile Menu Drawer Overlay */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-16 z-[8999] bg-[#030712]/98 backdrop-blur-2xl border-b border-[rgba(255,255,255,0.1)] p-5 shadow-2xl lg:hidden flex flex-col gap-3 max-h-[calc(100dvh-64px)] overflow-y-auto"
-          >
-            <nav className="flex flex-col gap-1.5" role="list">
-              {navLinks.map((link) => {
-                const id = link.href.replace('#', '');
-                const isActive = activeSection === id;
-                return (
-                  <button
-                    key={link.label}
-                    onClick={() => handleNavClick(link.href)}
-                    className={`flex items-center justify-between p-2.5 rounded-xl text-sm font-semibold transition-all text-left ${
-                      isActive
-                        ? 'bg-[#7C3AED]/15 text-[#06B6D4] border border-[#7C3AED]/30'
-                        : 'text-[#9CA3AF] hover:bg-white/5 hover:text-white'
-                    }`}
-                  >
-                    <span>{link.label}</span>
-                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#06B6D4]" />}
-                  </button>
-                );
-              })}
-            </nav>
-
-            {/* Social Channels Quick Row on Mobile */}
-            <div className="pt-3 border-t border-white/10">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2">Connect Directly:</div>
-              <div className="grid grid-cols-4 gap-2">
-                <a
-                  href="https://github.com/SojibTechHub"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 hover:text-white flex flex-col items-center gap-1 text-[10px] font-semibold"
-                >
-                  <FaGithub size={16} />
-                  <span>GitHub</span>
-                </a>
-
-                <a
-                  href="https://www.linkedin.com/in/sojib-ahmed-shorif"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-2.5 rounded-xl bg-[#0077B5]/15 hover:bg-[#0077B5]/25 border border-[#0077B5]/30 text-[#38BDF8] flex flex-col items-center gap-1 text-[10px] font-semibold"
-                >
-                  <FaLinkedinIn size={15} />
-                  <span>LinkedIn</span>
-                </a>
-
-                <a
-                  href="mailto:sojibahmedshorif998@gmail.com"
-                  className="p-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 flex flex-col items-center gap-1 text-[10px] font-semibold"
-                >
-                  <Mail size={15} />
-                  <span>Email</span>
-                </a>
-
-                <a
-                  href="https://wa.me/8801942791004"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-2.5 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/30 text-[#4ADE80] flex flex-col items-center gap-1 text-[10px] font-semibold"
-                >
-                  <FaWhatsapp size={15} />
-                  <span>WhatsApp</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="pt-2 border-t border-[rgba(255,255,255,0.08)] flex flex-col gap-2">
-              <a
-                href="#contact"
-                className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-[#10B981]/15 border border-[#10B981]/35 text-[#10B981] text-xs font-bold hover:bg-[#10B981]/25 transition-all cursor-pointer"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMenuOpen(false);
-                  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-              >
-                <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
-                <span>Let's Work Together (Hire Me)</span>
-              </a>
-
-              <a
-                href="/resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary w-full justify-center text-xs py-2.5"
-                onClick={() => setMenuOpen(false)}
-              >
-                <Download size={14} />
-                <span>Download Resume</span>
-              </a>
-            </div>
-          </motion.div>
+      <header
+        className={cn(
+          'fixed top-0 left-0 right-0 z-[100] w-full transition-all duration-300',
+          isScrolled
+            ? 'border-b border-border/80 bg-[#040912]/95 backdrop-blur-xl shadow-[0_8px_30px_rgba(2,6,14,0.75)]'
+            : 'border-b border-white/[0.08] bg-[#040912]/90 backdrop-blur-md'
         )}
-      </AnimatePresence>
+      >
+        <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:h-[72px] sm:px-6 lg:px-8">
+          {/* Left: Profile Avatar + Name & Role */}
+          <button
+            type="button"
+            onClick={() => handleNavClick('#hero')}
+            aria-label={`${profile.name} - home`}
+            className="group flex min-w-0 flex-1 lg:flex-none items-center gap-2 sm:gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <div className="relative h-9 w-9 sm:h-10 sm:w-10 shrink-0 overflow-hidden rounded-xl border border-accent/40 bg-surface p-[1px] shadow-glow">
+              {profile.photo ? (
+                <img
+                  src={profile.photo}
+                  alt={profile.name}
+                  className="h-full w-full rounded-[10px] object-cover object-top"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-surface-muted text-xs font-bold text-accent">
+                  {profile.name.slice(0, 2).toUpperCase()}
+                </div>
+              )}
+            </div>
+            <div className="flex min-w-0 flex-col justify-center">
+              <div className="flex items-center gap-1.5 truncate text-[13px] sm:text-[15px] font-bold leading-tight text-primary group-hover:text-accent transition-colors">
+                <span className="truncate">{profile.name}</span>
+                <span className="h-2 w-2 shrink-0 rounded-full bg-accent shadow-[0_0_8px_rgb(var(--accent))] animate-pulse" />
+              </div>
+              <div className="truncate text-[10px] sm:text-[11px] font-mono text-secondary-muted mt-0.5">
+                <span className="lg:hidden text-accent font-semibold">{activeLinkLabel}</span>
+                <span className="lg:hidden"> · </span>
+                <span>{profile.role}</span>
+              </div>
+            </div>
+          </button>
+
+          {/* Center: Desktop Nav Links Pill */}
+          <nav
+            aria-label="Main navigation"
+            className="hidden lg:flex items-center gap-0.5 rounded-full border border-border/80 bg-surface/75 px-2.5 py-1.5 backdrop-blur-md"
+          >
+            {visibleLinks.map((item) => {
+              const sectionId = item.href.replace('#', '');
+              const active = activeSection === sectionId;
+
+              return (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => handleNavClick(item.href)}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'relative whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold leading-none transition-all',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                    active
+                      ? 'bg-accent-solid text-accent-text shadow-glow'
+                      : 'text-secondary hover:text-primary hover:bg-white/[0.04]'
+                  )}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right: Active Section Pill (Mobile) + Hire Me + Resume + Mobile Toggle */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => dispatch(toggleMobileMenu())}
+              aria-label={`Current section: ${activeLinkLabel}. Open navigation menu`}
+              className="hidden min-[430px]:inline-flex lg:hidden h-9 shrink-0 items-center gap-1.5 rounded-xl border border-accent/35 bg-accent/10 px-2.5 text-[11px] font-semibold text-accent transition-colors hover:bg-accent/20"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              <span>{activeLinkLabel}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleNavClick('#contact')}
+              className="hidden md:inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-accent/40 bg-accent-subtle/60 px-3 text-xs font-semibold text-accent transition-colors hover:border-accent hover:bg-accent/20"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
+              <span>Hire Me</span>
+            </button>
+
+            <a
+              href={profile.resumeViewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[linear-gradient(180deg,#3b9bff_0%,#1565e8_100%)] px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-semibold text-[#031024] shadow-[0_8px_24px_-10px_rgba(59,130,246,0.85)] hover:brightness-110 transition-all"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              <span>Resume</span>
+              <ArrowUpRight className="hidden sm:inline h-3 w-3" />
+            </a>
+
+            <button
+              type="button"
+              onClick={() => dispatch(toggleMobileMenu())}
+              aria-label={showMobileMenu ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={showMobileMenu}
+              className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-primary transition-colors hover:border-accent/50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:hidden"
+            >
+              {showMobileMenu ? <X className="h-4 w-4 text-accent" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Fixed Header Spacer */}
+      <div className="h-16 sm:h-[72px] w-full shrink-0" aria-hidden="true" />
+
+      {/* Mobile Navigation Drawer (Sibling outside header so backdrop-filter does NOT trap position:fixed!) */}
+      {showMobileMenu && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+          data-lenis-prevent
+          data-lenis-prevent-wheel
+          data-lenis-prevent-touch
+          className="fixed inset-x-0 top-16 sm:top-[72px] bottom-0 z-[110] overflow-y-auto overscroll-contain bg-[#040912]/95 backdrop-blur-2xl border-t border-border flex flex-col justify-between p-5 lg:hidden"
+        >
+          <nav className="flex flex-col gap-2">
+            {visibleLinks.map((item) => {
+              const sectionId = item.href.replace('#', '');
+              const isActive = activeSection === sectionId;
+
+              return (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => handleNavClick(item.href)}
+                  className={cn(
+                    'flex items-center justify-between px-4 py-3.5 rounded-xl text-left text-base font-medium transition-colors border',
+                    isActive
+                      ? 'bg-surface-elevated/90 text-accent border-accent/40 font-semibold'
+                      : 'bg-surface/80 text-secondary hover:text-primary hover:bg-surface border-border/60'
+                  )}
+                >
+                  <span>{item.label}</span>
+                  {isActive && <span className="h-2 w-2 rounded-full bg-accent" />}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="pt-5 mt-5 border-t border-border flex flex-col gap-3">
+            <a
+              href={profile.resumeViewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => dispatch(setMobileMenu(false))}
+              className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-accent/40 bg-surface text-primary font-semibold text-sm"
+            >
+              <FileText className="w-4 h-4 text-accent" />
+              <span>View Resume</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => handleNavClick('#contact')}
+              className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-accent-solid text-accent-text font-semibold shadow-glow text-sm"
+            >
+              <span>Hire Me / Contact</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
-}
+};

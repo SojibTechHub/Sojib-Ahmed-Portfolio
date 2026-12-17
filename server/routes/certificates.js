@@ -1,10 +1,11 @@
-const express = require('express');
-const router = express.Router();
-const Certificate = require('../models/Certificate');
-const defaultCertificates = require('../data/certificatesData');
-const authMiddleware = require('../middleware/auth');
+import { Router } from 'express';
+import mongoose from 'mongoose';
+import Certificate from '../models/Certificate.js';
+import defaultCertificates from '../data/certificatesData.js';
+import { protect } from '../middleware/authMiddleware.js';
 
-// Seed helper if DB is connected and empty
+const router = Router();
+
 const ensureSeeded = async () => {
   try {
     const count = await Certificate.countDocuments();
@@ -29,46 +30,48 @@ const ensureSeeded = async () => {
         order: index + 1,
       }));
       await Certificate.insertMany(seeded);
-      console.log('🌱 Certificates seeded into MongoDB successfully');
     }
   } catch (err) {
     console.log('Certificates seed check skipped:', err.message);
   }
 };
 
-// GET /api/certificates (public)
 router.get('/', async (req, res) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.json({ success: true, data: defaultCertificates, total: defaultCertificates.length });
+    }
     await ensureSeeded();
     let data = await Certificate.find().sort({ order: 1, createdAt: 1 });
     if (!data || data.length === 0) {
       data = defaultCertificates;
     }
-    const normalized = data.map(c => {
+    const normalized = data.map((c) => {
       const obj = c.toObject ? c.toObject() : { ...c };
       const id = (obj.customId || obj.id || '').toLowerCase();
       const issuer = (obj.issuer || '').toLowerCase();
-      if (id.includes('flyrank') || id.includes('datheon') || issuer.includes('flyrank') || issuer.includes('datheon')) {
-        obj.category = 'internship';
-        obj.sectorLabel = 'Industry Appointment & Offer Letter';
-      } else {
-        obj.category = 'ph-certification';
-        obj.sectorLabel = 'Programming Hero Credential';
+      if (!obj.category) {
+        if (id.includes('flyrank') || id.includes('datheon') || issuer.includes('flyrank') || issuer.includes('datheon')) {
+          obj.category = 'internship';
+          obj.sectorLabel = obj.sectorLabel || 'Industry Appointment & Offer Letter';
+        } else {
+          obj.category = 'ph-certification';
+          obj.sectorLabel = obj.sectorLabel || 'Programming Hero Credential';
+        }
       }
       return obj;
     });
     res.json({ success: true, data: normalized, total: normalized.length });
-  } catch (err) {
+  } catch {
     res.json({ success: true, data: defaultCertificates, total: defaultCertificates.length });
   }
 });
 
-// GET /api/certificates/:id
 router.get('/:id', async (req, res) => {
   try {
-    const cert = await Certificate.findById(req.params.id);
+    const cert = req.params.id.match(/^[0-9a-fA-F]{24}$/) ? await Certificate.findById(req.params.id) : null;
     if (!cert) {
-      const fallback = defaultCertificates.find(c => c.id === req.params.id);
+      const fallback = defaultCertificates.find((c) => c.id === req.params.id);
       if (!fallback) return res.status(404).json({ success: false, message: 'Certificate not found' });
       return res.json({ success: true, data: fallback });
     }
@@ -78,8 +81,7 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// POST /api/certificates (Admin only)
-router.post('/', authMiddleware, async (req, res) => {
+router.post('/', protect, async (req, res) => {
   try {
     const {
       title,
@@ -105,14 +107,14 @@ router.post('/', authMiddleware, async (req, res) => {
     }
 
     const newCert = await Certificate.create({
-      customId: req.body.id || `cert-${Date.now()}`,
+      customId: req.body.id || req.body.customId || `cert-${Date.now()}`,
       title,
       issuer,
       issuerLogo: issuerLogo || '📜',
       badgeText: badgeText || 'Verified Credential',
       date: date || '2026',
       duration: duration || '',
-      skills: Array.isArray(skills) ? skills : (skills ? skills.split(',').map(s => s.trim()) : []),
+      skills: Array.isArray(skills) ? skills : skills ? String(skills).split(',').map((s) => s.trim()).filter(Boolean) : [],
       verifyUrl: verifyUrl || '',
       downloadUrl: downloadUrl || verifyUrl || '',
       credentialId: credentialId || '',
@@ -130,8 +132,7 @@ router.post('/', authMiddleware, async (req, res) => {
   }
 });
 
-// PUT /api/certificates/:id (Admin only)
-router.put('/:id', authMiddleware, async (req, res) => {
+router.put('/:id', protect, async (req, res) => {
   try {
     const {
       title,
@@ -159,7 +160,9 @@ router.put('/:id', authMiddleware, async (req, res) => {
       ...(badgeText !== undefined && { badgeText }),
       ...(date !== undefined && { date }),
       ...(duration !== undefined && { duration }),
-      ...(skills !== undefined && { skills: Array.isArray(skills) ? skills : skills.split(',').map(s => s.trim()) }),
+      ...(skills !== undefined && {
+        skills: Array.isArray(skills) ? skills : String(skills).split(',').map((s) => s.trim()).filter(Boolean),
+      }),
       ...(verifyUrl !== undefined && { verifyUrl }),
       ...(downloadUrl !== undefined && { downloadUrl }),
       ...(credentialId !== undefined && { credentialId }),
@@ -189,8 +192,7 @@ router.put('/:id', authMiddleware, async (req, res) => {
   }
 });
 
-// DELETE /api/certificates/:id (Admin only)
-router.delete('/:id', authMiddleware, async (req, res) => {
+router.delete('/:id', protect, async (req, res) => {
   try {
     let deleted = null;
     if (req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
@@ -210,8 +212,7 @@ router.delete('/:id', authMiddleware, async (req, res) => {
   }
 });
 
-// POST /api/certificates/reset (Admin only - reset to defaults)
-router.post('/reset', authMiddleware, async (req, res) => {
+router.post('/reset', protect, async (req, res) => {
   try {
     await Certificate.deleteMany({});
     const seeded = defaultCertificates.map((c, index) => ({
@@ -234,10 +235,10 @@ router.post('/reset', authMiddleware, async (req, res) => {
       order: index + 1,
     }));
     await Certificate.insertMany(seeded);
-    res.json({ success: true, data: seeded, message: 'Certificates reset to authentic defaults' });
+    res.json({ success: true, data: seeded, message: 'Certificates reset to defaults' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-module.exports = router;
+export default router;

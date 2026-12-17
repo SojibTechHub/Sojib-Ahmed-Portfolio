@@ -1,406 +1,420 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Download, ChevronDown, MapPin } from 'lucide-react';
-import { FaGithub, FaLinkedinIn, FaEnvelope } from 'react-icons/fa6';
+import { useState } from 'react';
+import { ArrowRight, Download, FileText, Github, Linkedin, Mail } from 'lucide-react';
+import { Badge } from '../ui/Badge';
+import { Button } from '../ui/Button';
+import { Container } from '../ui/Container';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
+import LanyardBadge from './LanyardBadge';
+import { useProfile } from '../../hooks/useProfile';
+import { scrollToSection } from '../../utils/helpers';
+import { Profile } from '../../types';
 
-const terminalLines = [
-  { prompt: '$', command: 'whoami', output: 'Sojib Ahmed', delay: 500 },
-  { prompt: '$', command: 'role', output: 'Full Stack Developer', delay: 1200 },
-  { prompt: '$', command: 'location', output: 'Rangpur, Bangladesh 🌍', delay: 2000 },
-  { prompt: '$', command: 'status', output: 'Building something awesome... 🚀', delay: 2800 },
-  { prompt: '$', command: 'available', output: 'true // Full-time | Freelance | Remote ✅', delay: 3600 },
-];
+const heroStyles = `
+@keyframes heroNeon{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+@keyframes heroStreak{0%,100%{opacity:.4}50%{opacity:.85}}
+@keyframes heroFadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes heroGridDrift{from{background-position:0 0,0 0}to{background-position:64px 64px,64px 64px}}
+.hero-neon{transform-origin:80% 40%;animation:heroNeon 6s ease-in-out infinite}
+.hero-streak{animation:heroStreak 8s ease-in-out infinite}
+.hero-content{animation:heroFadeUp .9s cubic-bezier(.22,.68,.35,1) both}
+.hero-portrait{animation:heroFadeUp 1.1s cubic-bezier(.22,.68,.35,1) .15s both}
+.hero-grid{
+  background-image:linear-gradient(to right,rgba(56,189,248,.08) 1px,transparent 1px),
+                   linear-gradient(to bottom,rgba(56,189,248,.08) 1px,transparent 1px);
+  background-size:64px 64px;
+  background-position:0 0,0 0;
+  animation:heroGridDrift 16s linear infinite;
+  -webkit-mask-image:radial-gradient(ellipse 70% 70% at 70% 45%,black 10%,transparent 80%);
+  mask-image:radial-gradient(ellipse 70% 70% at 70% 45%,black 10%,transparent 80%);
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-neon,.hero-streak,.hero-content,.hero-portrait,.hero-grid{animation:none}
+}
+`;
 
-function TerminalWindow() {
-  const [visibleLines, setVisibleLines] = useState<number[]>([]);
-  const [typingLine, setTypingLine] = useState<number | null>(null);
-  const [typedChars, setTypedChars] = useState<Record<number, number>>({});
+const lanyardAccent = '#266ce1';
+const lanyardAccentSoft = '#bcdcfb';
+const lanyardInk = '#f2f8ff';
+const lanyardMuted = '#93a9c4';
+const lanyardBorder = '#1c1f26';
+const lanyardFont = 'var(--font-sans), "Geist", system-ui, sans-serif';
 
-  useEffect(() => {
-    terminalLines.forEach((line, i) => {
-      setTimeout(() => {
-        setTypingLine(i);
-        // Type command char by char
-        const chars = line.command.length;
-        for (let c = 0; c <= chars; c++) {
-          setTimeout(() => {
-            setTypedChars(prev => ({ ...prev, [i]: c }));
-            if (c === chars) {
-              setTimeout(() => {
-                setVisibleLines(prev => [...prev, i]);
-                setTypingLine(null);
-              }, 200);
-            }
-          }, c * 60);
-        }
-      }, line.delay);
-    });
-  }, []);
+const backTechnologyGroups = [
+  {
+    title: 'Frontend Development',
+    items: ['React 19', 'Next.js 15 & 16', 'TypeScript', 'JavaScript (ES6+)', 'Tailwind CSS v4', 'TanStack Query', 'Framer Motion', 'Redux / Zustand'],
+  },
+  {
+    title: 'Backend & Real-Time',
+    items: ['Node.js', 'Express.js', 'Socket.IO', 'WebRTC', 'Upstash Redis', 'REST APIs'],
+  },
+  {
+    title: 'Databases & Auth',
+    items: ['MongoDB Atlas', 'PostgreSQL', 'JWT', 'Better Auth', 'RBAC', 'Firebase'],
+  },
+  {
+    title: 'DevOps & Cloud',
+    items: ['Docker', 'GitHub Actions', 'Vercel', 'Render', 'Postman', 'Linux'],
+  },
+  {
+    title: 'AI & Integrations',
+    items: ['Gemini AI API', 'Stripe', 'SSLCommerz', 'Leaflet GIS'],
+  },
+] as const;
+
+function BackCategory({ title, items }: { title: string; items: readonly string[] }) {
+  return (
+    <section
+      style={{
+        marginTop: 3,
+        paddingTop: 3,
+        borderTop: `1px solid ${lanyardBorder}`,
+      }}
+    >
+      <h3
+        style={{
+          margin: '0 0 2px',
+          color: lanyardAccent,
+          fontFamily: lanyardFont,
+          fontSize: 6.5,
+          fontWeight: 700,
+          lineHeight: 1.1,
+          letterSpacing: '0.06em',
+          textTransform: 'uppercase',
+        }}
+      >
+        {title}
+      </h3>
+      <ul
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          columnGap: 4,
+          rowGap: 1.5,
+          margin: 0,
+          padding: 0,
+          listStyle: 'none',
+        }}
+      >
+        {items.map((item) => (
+          <li
+            key={item}
+            style={{
+              minWidth: 0,
+              color: lanyardMuted,
+              fontFamily: lanyardFont,
+              fontSize: 6.6,
+              fontWeight: 500,
+              lineHeight: 1.13,
+              letterSpacing: '0.003em',
+              overflowWrap: 'anywhere',
+            }}
+          >
+            {item}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function BackLink({
+  href,
+  label,
+  icon,
+}: {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      draggable={false}
+      onPointerDown={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 3,
+        minWidth: 0,
+        padding: '3.5px 4px',
+        border: `1px solid ${lanyardBorder}`,
+        borderRadius: 4,
+        backgroundColor: '#121822',
+        color: lanyardInk,
+        fontFamily: lanyardFont,
+        fontSize: 6.6,
+        fontWeight: 600,
+        lineHeight: 1,
+        textDecoration: 'none',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      <span aria-hidden="true" style={{ display: 'inline-flex', flexShrink: 0, color: lanyardAccent }}>
+        {icon}
+      </span>
+      <span style={{ minWidth: 0 }}>{label}</span>
+    </a>
+  );
+}
+
+function LanyardBack({ profile }: { profile: Profile }) {
+  return (
+    <div
+      style={{
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        width: '100%',
+        height: '100%',
+        padding: '8px 9px 7px',
+        backgroundColor: '#0c1015',
+        backgroundImage:
+          'radial-gradient(circle at 50% 0%, rgba(38, 108, 225, 0.13), transparent 42%), linear-gradient(180deg, rgba(255,255,255,0.025), transparent 34%)',
+        color: lanyardMuted,
+        boxShadow: `inset 0 0 0 1px ${lanyardBorder}`,
+        fontFamily: lanyardFont,
+        overflow: 'hidden',
+      }}
+    >
+      <div>
+        <header style={{ marginBottom: 3, paddingBottom: 3, borderBottom: `1px solid ${lanyardBorder}` }}>
+          <div
+            style={{
+              color: lanyardAccent,
+              fontSize: 6.2,
+              fontWeight: 700,
+              lineHeight: 1.1,
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+            }}
+          >
+            DEVELOPER PROFILE
+          </div>
+          <h2
+            style={{
+              margin: '3px 0 0',
+              color: lanyardInk,
+              fontFamily: lanyardFont,
+              fontSize: 11.5,
+              fontWeight: 800,
+              lineHeight: 1.05,
+              letterSpacing: '0.01em',
+              textTransform: 'uppercase',
+            }}
+          >
+            {profile.name}
+          </h2>
+          <p
+            style={{
+              margin: '3px 0 0',
+              color: lanyardAccentSoft,
+              fontSize: 7.25,
+              fontWeight: 700,
+              lineHeight: 1.12,
+              letterSpacing: '0.055em',
+              textTransform: 'uppercase',
+            }}
+          >
+            {profile.role}
+          </p>
+          <p
+            style={{
+              margin: '2px 0 0',
+              color: lanyardMuted,
+              fontSize: 6.4,
+              fontWeight: 500,
+              lineHeight: 1.12,
+              letterSpacing: '0.045em',
+              textTransform: 'uppercase',
+            }}
+          >
+            {profile.location}
+          </p>
+        </header>
+
+        <div style={{ minHeight: 0 }}>
+          {backTechnologyGroups.map((group) => (
+            <BackCategory key={group.title} title={group.title} items={group.items} />
+          ))}
+        </div>
+      </div>
+
+      <nav
+        aria-label="Professional links"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr 1fr',
+          gap: 3,
+          marginTop: 4,
+          paddingTop: 4,
+          borderTop: `1px solid ${lanyardBorder}`,
+        }}
+      >
+        <BackLink href={profile.github} label="GitHub" icon={<Github className="h-2.5 w-2.5" />} />
+        <BackLink href={profile.linkedin} label="LinkedIn" icon={<Linkedin className="h-2.5 w-2.5" />} />
+        <BackLink href={profile.resumeViewUrl} label="Resume" icon={<FileText className="h-2.5 w-2.5" />} />
+      </nav>
+    </div>
+  );
+}
+
+function LanyardFront({ profile }: { profile: Profile }) {
+  const [imgError, setImgError] = useState(false);
 
   return (
-    <div className="terminal w-full">
-      <div className="terminal-header">
-        <div className="terminal-dot bg-[#FF5F56]" />
-        <div className="terminal-dot bg-[#FFBD2E]" />
-        <div className="terminal-dot bg-[#27C93F]" />
-        <span className="ml-2 text-xs text-[var(--color-text-secondary)]">sojib@portfolio ~ bash</span>
-      </div>
-      <div className="terminal-body space-y-1.5 min-h-[190px]">
-        {terminalLines.map((line, i) => {
-          const isTyping = typingLine === i;
-          const isDone = visibleLines.includes(i);
-          const charCount = typedChars[i] || 0;
-
-          if (!isTyping && !isDone) return null;
-
-          return (
-            <div key={i} className="space-y-0.5">
-              <div className="flex items-center gap-2">
-                <span className="terminal-prompt">{line.prompt}</span>
-                <span className="terminal-text">
-                  {isTyping ? line.command.slice(0, charCount) : line.command}
-                  {isTyping && <span className="terminal-cursor" />}
-                </span>
-              </div>
-              {isDone && (
-                <motion.div
-                  initial={{ opacity: 0, x: -4 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className="terminal-dim pl-4"
-                >
-                  {line.output}
-                </motion.div>
-              )}
-            </div>
-          );
-        })}
-        {typingLine === null && visibleLines.length === terminalLines.length && (
-          <div className="flex items-center gap-2 mt-1">
-            <span className="terminal-prompt">$</span>
-            <span className="terminal-cursor" />
-          </div>
-        )}
+    <div className="relative h-full w-full overflow-hidden bg-[#040912]">
+      {!imgError ? (
+        <img
+          src={profile.photo}
+          alt={`${profile.name} developer ID card`}
+          onError={() => setImgError(true)}
+          className="h-full w-full object-cover object-top"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-[#0b1c33] text-4xl font-extrabold text-[#38bdf8]">
+          {profile.name.slice(0, 2).toUpperCase()}
+        </div>
+      )}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(to_top,rgba(4,9,18,0.92)_0%,rgba(4,9,18,0.45)_55%,transparent_100%)]" />
+      <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+        <div>
+          <p className="text-[8px] font-mono uppercase tracking-[0.14em] text-[#38bdf8]">
+            Developer ID
+          </p>
+          <p className="text-sm font-extrabold uppercase tracking-tight text-[#f2f8ff] leading-tight">
+            {profile.name}
+          </p>
+          <p className="text-[10px] font-medium text-[#bcdcfb]">{profile.role}</p>
+        </div>
       </div>
     </div>
   );
 }
 
-export default function Hero() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const mouseRef = useRef({ x: 0, y: 0 });
-  const animRef = useRef<number>(0);
+export const Hero = () => {
+  const { profile } = useProfile();
+  const scrollTo = (id: string) => scrollToSection(id);
 
-  // Three.js-style particle canvas
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d')!;
-
-    const resize = () => {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const particles: { x: number; y: number; vx: number; vy: number; r: number; alpha: number; color: string }[] = [];
-    const colors = ['rgba(124,58,237,', 'rgba(6,182,212,', 'rgba(16,185,129,'];
-
-    for (let i = 0; i < 80; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: (Math.random() - 0.5) * 0.3,
-        r: Math.random() * 1.5 + 0.5,
-        alpha: Math.random() * 0.5 + 0.2,
-        color: colors[Math.floor(Math.random() * colors.length)],
-      });
-    }
-
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Mouse influence
-      const mx = mouseRef.current.x;
-      const my = mouseRef.current.y;
-
-      particles.forEach(p => {
-        // Mouse attraction
-        const dx = mx - p.x;
-        const dy = my - p.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 150) {
-          p.vx += (dx / dist) * 0.02;
-          p.vy += (dy / dist) * 0.02;
-        }
-
-        p.vx *= 0.99;
-        p.vy *= 0.99;
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `${p.color}${p.alpha})`;
-        ctx.fill();
-      });
-
-      // Draw connections
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          if (d < 100) {
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(124,58,237,${(1 - d / 100) * 0.15})`;
-            ctx.lineWidth = 0.5;
-            ctx.stroke();
-          }
-        }
-      }
-
-      animRef.current = requestAnimationFrame(draw);
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      mouseRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    };
-
-    draw();
-    canvas.addEventListener('mousemove', handleMouseMove);
-
-    return () => {
-      if (animRef.current) cancelAnimationFrame(animRef.current);
-      window.removeEventListener('resize', resize);
-      canvas.removeEventListener('mousemove', handleMouseMove);
-    };
-  }, []);
+  const verifiedSocials = [
+    { label: 'GitHub', href: profile.github, icon: Github },
+    { label: 'LinkedIn', href: profile.linkedin, icon: Linkedin },
+    { label: 'WhatsApp', href: profile.whatsapp, icon: WhatsAppIcon },
+    { label: 'Email', href: profile.email ? `mailto:${profile.email}` : '', icon: Mail },
+  ].filter((s) => Boolean(s.href));
 
   return (
-    <section id="home" className="relative min-h-[90vh] flex items-center overflow-hidden pt-20 pb-10">
-      {/* Particle canvas */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 w-full h-full"
-        style={{ zIndex: 0 }}
-        aria-hidden="true"
-      />
+    <section id="hero" className="relative overflow-x-clip md:overflow-visible bg-[#040912] pt-10 pb-16 sm:pt-16 sm:pb-28 md:min-h-[832px]">
+      <style dangerouslySetInnerHTML={{ __html: heroStyles }} />
 
-      {/* Grid overlay */}
-      <div className="absolute inset-0 grid-pattern opacity-50" aria-hidden="true" />
+      {/* Blue-neon cinematic backdrop */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 bg-[linear-gradient(160deg,#040912_0%,#071426_45%,#0a1b34_100%)]" />
+        <div className="hero-neon absolute -right-10 top-[2%] h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle,rgba(37,124,255,0.38),rgba(0,180,255,0.14)_45%,transparent_72%)] blur-[90px]" />
+        <div className="absolute -left-24 top-1/4 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(0,150,255,0.16),transparent_70%)] blur-[90px]" />
+        <div className="hero-streak absolute left-[8%] top-[-20%] h-[140%] w-[18%] rotate-[24deg] bg-[linear-gradient(to_bottom,transparent,rgba(56,160,255,0.14)_45%,transparent)] blur-[60px]" />
+        <div
+          className="hero-streak absolute right-[18%] top-[-20%] h-[140%] w-[16%] -rotate-[20deg] bg-[linear-gradient(to_bottom,transparent,rgba(0,200,255,0.12)_50%,transparent)] blur-[70px]"
+          style={{ animationDelay: '1.4s' }}
+        />
+        <div className="hero-grid absolute inset-0" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_85%_75%_at_55%_45%,transparent_35%,rgba(2,6,14,0.75)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-36 bg-[linear-gradient(to_top,rgba(4,9,18,0.95),transparent)]" />
+      </div>
 
-      {/* Gradient orbs */}
-      <div className="orb orb-violet absolute top-20 left-[-100px] w-[500px] h-[500px] opacity-20" aria-hidden="true" />
-      <div className="orb orb-cyan absolute bottom-20 right-[-100px] w-[400px] h-[400px] opacity-15" aria-hidden="true" />
-
-      <div className="container-custom relative z-10 py-8 sm:py-12 lg:py-16">
-        <div className="grid lg:grid-cols-5 gap-8 lg:gap-14 items-center">
-          {/* Left Content - 60% */}
-          <div className="lg:col-span-3">
-            {/* Status badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="inline-flex items-center gap-3 mb-6 sm:mb-8"
+      <Container size="lg" className="relative">
+        <div className="grid grid-cols-1 gap-8 sm:gap-10 md:grid-cols-2 md:gap-8 lg:grid-cols-12 lg:gap-12 items-center">
+          {/* Left: text content */}
+          <div className="hero-content min-w-0 lg:col-span-7 space-y-6 sm:space-y-8 md:space-y-6 lg:space-y-8">
+            <Badge
+              variant="accent"
+              className="max-w-full gap-2 rounded-full border-[#38bdf8]/30 bg-[#0b1c33]/80 px-3 sm:px-3.5 py-1.5 font-mono text-[11px] sm:text-xs font-normal text-[#bfe6ff] shadow-[0_0_25px_-10px_rgba(56,189,248,0.7)]"
             >
-              <div className="flex items-center gap-2 px-3 py-2 sm:px-5 sm:py-2.5 rounded-full glass border border-[rgba(16,185,129,0.3)] shadow-sm shadow-[rgba(16,185,129,0.1)]">
-                <div className="status-dot" />
-                <span className="text-[11px] sm:text-xs font-semibold text-[#10B981] tracking-wider uppercase">
-                  Open to Full-Time, Internship & Freelance
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#38bdf8] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#38bdf8]" />
+              </span>
+              <span className="min-w-0 break-words text-[#bfe6ff] leading-snug">{profile.role} &middot; {profile.heroBadge}</span>
+            </Badge>
+
+            <div className="space-y-4">
+              <h1 className="break-words text-3xl sm:text-4xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
+                <span className="text-[#f2f8ff]">Hi, I&apos;m </span>
+                <span className="bg-[linear-gradient(100deg,#ffffff_0%,#a9d8ff_55%,#38bdf8_100%)] bg-clip-text text-transparent">
+                  {profile.name}
                 </span>
-              </div>
-            </motion.div>
-
-            {/* Greeting */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-            >
-              <p className="text-base sm:text-lg text-[var(--color-text-secondary)] mb-2 font-medium">
-                Hey, I'm 👋
-              </p>
-              <h1 className="text-[clamp(36px,6.5vw,84px)] font-black leading-none tracking-tight text-[var(--color-text-primary)] mb-4 sm:mb-6">
-                Sojib Ahmed
               </h1>
-            </motion.div>
+              <p className="pt-2 text-base sm:text-lg lg:text-xl leading-relaxed text-[#a9bcd4] max-w-2xl">
+                {profile.bio}
+              </p>
+            </div>
 
-            {/* Role with gradient */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="mb-6"
-            >
-              <h2 className="text-[clamp(18px,3vw,32px)] font-bold leading-snug text-[var(--color-text-primary)]">
-                Building Scalable,{' '}
-                <span className="gradient-text">Real-World Web Applications.</span>
-              </h2>
-            </motion.div>
-
-            {/* Description */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="text-sm sm:text-base text-[var(--color-text-secondary)] leading-relaxed max-w-2xl mb-6 sm:mb-8"
-            >
-              Full Stack Developer specializing in React, Next.js, TypeScript, Node.js, and modern web technologies. I build fast, secure, scalable, and user-focused web applications.</motion.p>
-
-            {/* Social proof stats */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              className="flex flex-wrap items-center gap-4 sm:gap-6 mb-6 sm:mb-8"
-            >
-              {[
-                { value: 'Full Stack', label: 'MERN & Next.js' },
-                { value: 'Production', label: 'Cloud Architecture' },
-                { value: '35+', label: 'Technologies' },
-                { value: '100%', label: 'Commitment' },
-              ].map(({ value, label }) => (
-                <div key={label} className="text-left pr-3 border-r last:border-r-0 border-[rgba(255,255,255,0.08)]">
-                  <div className="text-xl sm:text-2xl font-black gradient-text leading-none">{value}</div>
-                  <div className="text-[11px] text-[var(--color-text-secondary)] mt-1">{label}</div>
-                </div>
-              ))}
-            </motion.div>
-
-            {/* CTAs */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-              className="flex flex-wrap gap-2.5 sm:gap-3 mb-6 sm:mb-8"
-            >
-              <motion.button
-                whileHover={{ scale: 1.03, boxShadow: '0 8px 30px rgba(124,58,237,0.4)' }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
-                className="btn-primary"
-                id="hero-view-work"
+            <div className="flex flex-wrap items-center gap-3 pt-2 sm:gap-4 md:gap-3 lg:gap-4">
+              <Button
+                onClick={() => scrollTo('projects')}
+                variant="primary"
+                size="lg"
+                className="w-full sm:w-auto bg-[linear-gradient(180deg,#3b9bff_0%,#1565e8_100%)] text-[#031024] shadow-[0_10px_35px_-10px_rgba(59,130,246,0.85)] hover:brightness-110 focus-visible:ring-[#38bdf8]/60"
               >
-                View My Work
-                <ArrowRight size={16} />
-              </motion.button>
+                Explore Projects
+                <ArrowRight className="h-4 w-4" />
+              </Button>
 
-              <motion.button
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-                className="btn-secondary"
-                id="hero-lets-work"
-              >
-                Let's Work Together
-              </motion.button>
-
-              <motion.a
-                href="/resume.pdf"
+              <a
+                href={profile.resumeDownloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                className="btn-ghost"
-                id="hero-download-resume"
+                className="w-full sm:w-auto inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#38bdf8]/40 bg-[#071426]/70 px-5 text-sm font-medium text-[#d9edff] backdrop-blur-sm transition-all duration-200 hover:border-[#38bdf8]/70 hover:bg-[#0b2240] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/60"
               >
-                <Download size={15} />
-                View Resume
-              </motion.a>
-            </motion.div>
+                <Download className="h-4 w-4" />
+                Download Resume
+              </a>
+            </div>
 
-            {/* Social links */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.7 }}
-              className="flex items-center gap-3 sm:gap-4"
-            >
-              <span className="text-xs text-[var(--color-text-secondary)]">Find me on:</span>
-              {[
-                { icon: FaGithub, href: 'https://github.com/SojibTechHub', label: 'GitHub', id: 'social-GitHub' },
-                { icon: FaLinkedinIn, href: 'https://www.linkedin.com/in/sojib-ahmed-shorif', label: 'LinkedIn', id: 'social-LinkedIn' },
-                { icon: FaEnvelope, href: 'mailto:sojibahmedshorif998@gmail.com', label: 'Email', id: 'social-email' },
-              ].map(({ icon: Icon, href, label, id }) => (
-                <motion.a
-                  key={id}
-                  id={id}
-                  href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  whileHover={{ scale: 1.15, y: -2 }}
-                  whileTap={{ scale: 0.9 }}
-                  className="social-icon flex items-center justify-center text-[var(--color-text-secondary)] hover:text-white"
-                  aria-label={label}
-                >
-                  <Icon size={17} />
-                </motion.a>
-              ))}
-              <div className="flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)] ml-1">
-                <MapPin size={12} className="text-[#06B6D4]" />
-                Rangpur, Bangladesh
-              </div>
-            </motion.div>
+            <div className="flex flex-wrap items-center gap-2.5 pt-3">
+              <span className="mr-1 font-mono text-xs text-[#7dd3fc]">Profiles:</span>
+              {verifiedSocials.map((s) => {
+                const isMail = s.href.startsWith('mailto:');
+                return (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target={isMail ? undefined : '_blank'}
+                    rel={isMail ? undefined : 'noopener noreferrer'}
+                    aria-label={s.label}
+                    title={s.label}
+                    className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-lg border border-white/10 bg-[#0b1c33]/70 text-[#bfe6ff] hover:border-[#38bdf8]/60 hover:bg-[#12335c] hover:text-[#67e8f9] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
+                  >
+                    <s.icon className="w-5 h-5" />
+                  </a>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Right Panel - 40% */}
-          <div className="lg:col-span-2">
-            <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.4, type: 'spring', stiffness: 100 }}
-              className="relative"
-            >
-              {/* Developer Command Center */}
-              <div className="relative space-y-4">
-                {/* Tech Badges Row */}
-                <div className="glass rounded-xl p-3 border border-[rgba(124,58,237,0.2)] flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#10B981] animate-ping" />
-                    <span className="text-xs font-mono font-semibold text-[var(--color-text-primary)]">FULL STACK STACK</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {['React', 'Node.js', 'MongoDB', 'TypeScript', 'Next.js'].map(tech => (
-                      <span key={tech} className="tech-badge text-[10px] px-2 py-0.5">{tech}</span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Terminal */}
-                <TerminalWindow />
-
-                </div>
-            </motion.div>
+          {/* Right: interactive lanyard ID card */}
+          <div className="hero-portrait relative mx-auto h-[500px] sm:h-[580px] md:h-[640px] w-full max-w-[340px] sm:max-w-[360px] min-w-0 md:mx-0 md:max-w-none lg:col-span-5 md:-mt-16 md:self-start">
+            <LanyardBadge
+              front={<LanyardFront profile={profile} />}
+              back={<LanyardBack profile={profile} />}
+              cardWidth={280}
+              flipButton={false}
+              height="100%"
+              className="h-full w-full"
+              canvasExtraHeight={600}
+              canvasBleedX={320}
+              canvasBleedLeftX={800}
+            />
           </div>
         </div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          className="mt-12 flex flex-col items-center gap-2"
-        >
-          <span className="text-[11px] text-[var(--color-text-secondary)] tracking-widest uppercase">
-            Scroll to explore
-          </span>
-          <motion.div
-            animate={{ y: [0, 5, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <ChevronDown size={18} className="text-[#06B6D4]" />
-          </motion.div>
-        </motion.div>
-      </div>
+      </Container>
     </section>
   );
-}
+};

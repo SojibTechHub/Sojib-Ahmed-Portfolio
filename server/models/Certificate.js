@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const certificateSchema = new mongoose.Schema({
   customId: { type: String, default: '' },
@@ -15,9 +15,9 @@ const certificateSchema = new mongoose.Schema({
   color: { type: String, default: '#06B6D4' },
   image: { type: String, default: '/certificates/certificate.png' },
   featured: { type: Boolean, default: true },
-  category: { type: String, default: 'ph-certification' }, // 'internship' | 'ph-certification'
+  category: { type: String, enum: ['internship', 'ph-certification'], default: 'ph-certification' },
   sectorLabel: { type: String, default: '' },
   order: { type: Number, default: 0 },
 }, { timestamps: true });
 
-module.exports = mongoose.model('Certificate', certificateSchema);
+export default mongoose.model('Certificate', certificateSchema);

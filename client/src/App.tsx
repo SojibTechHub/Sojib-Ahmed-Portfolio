@@ -1,96 +1,134 @@
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { useState, useEffect } from 'react';
-import { Toaster } from 'react-hot-toast';
-import LoadingScreen from './components/LoadingScreen';
-import Navbar from './components/layout/Navbar';
-import Footer from './components/layout/Footer';
-import ScrollProgress from './components/layout/ScrollProgress';
-import FloatingRecruiterBar from './components/layout/FloatingRecruiterBar';
-import ChatBot from './components/chatbot/ChatBot';
-import Home from './pages/Home';
-import AdminPage from './pages/Admin';
-import NotFoundPage from './pages/NotFound';
+import { useEffect, useRef } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Provider } from 'react-redux';
+import { AnimatePresence } from 'framer-motion';
+import { ToastContainer } from 'react-toastify';
+import { HelmetProvider } from 'react-helmet-async';
+import Lenis from 'lenis';
+import 'react-toastify/dist/ReactToastify.css';
+
+import { store } from './store/store';
 import { useTheme } from './hooks/useTheme';
-import { initEasterEggs } from './utils/easterEggs';
+import { useScrollSpy } from './hooks/useScrollSpy';
+import { useProfile } from './hooks/useProfile';
+import { ScrollToTop } from './components/common/ScrollToTop';
+import { Navbar } from './components/layout/Navbar';
+import { Footer } from './components/layout/Footer';
+import { SojibAssistant } from './components/ai-assistant/SojibAssistant';
+import { Home } from './pages/Home';
+import { AllProjects } from './pages/AllProjects';
+import { BlogPost } from './pages/BlogPost';
+import { NotFound } from './pages/NotFound';
+import { AdminLogin } from './pages/AdminLogin';
+import { AdminLayout } from './pages/Admin';
+import { AdminDashboard } from './pages/AdminDashboard';
+import { AdminProjects } from './pages/AdminProjects';
+import { AdminSkills } from './pages/AdminSkills';
+import { AdminCertificates } from './pages/AdminCertificates';
+import { AdminExperience } from './pages/AdminExperience';
+import { AdminBlog } from './pages/AdminBlog';
+import { AdminMessages } from './pages/AdminMessages';
+import { AdminTestimonials } from './pages/AdminTestimonials';
+import { AdminSettings } from './pages/AdminSettings';
 
-function AppContent({ theme }: { theme: string }) {
-  const location = useLocation();
-  const isAdmin = location.pathname.startsWith('/admin');
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 300000, retry: 1, refetchOnWindowFocus: false },
+  },
+});
+
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  const token = localStorage.getItem('adminToken');
+  if (!token) return <Navigate to="/admin/login" replace />;
+  return <>{children}</>;
+};
+
+const AppContent = () => {
+  useTheme();
+  useScrollSpy();
+  const lenisRef = useRef<Lenis | null>(null);
+
+  useEffect(() => {
+    const lenis = new Lenis({ smoothWheel: true, duration: 1.2 });
+    lenisRef.current = lenis;
+    (window as Window & { __lenis?: Lenis }).__lenis = lenis;
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(rafId);
+      if ((window as Window & { __lenis?: Lenis }).__lenis === lenis) {
+        delete (window as Window & { __lenis?: Lenis }).__lenis;
+      }
+      lenis.destroy();
+    };
+  }, []);
 
   return (
-    <div className={`relative min-h-screen ${theme}`} style={{ background: 'var(--color-bg)' }}>
-      {/* Noise texture overlay */}
-      <div className="noise-overlay" aria-hidden="true" />
-      
-      {/* Scroll progress bar - only on public portfolio */}
-      {!isAdmin && <ScrollProgress />}
-      
-      {/* Navigation - only on public portfolio */}
-      {!isAdmin && <Navbar />}
-
-      {/* Floating Recruiter Dock - only on public portfolio */}
-      {!isAdmin && <FloatingRecruiterBar />}
-      
-      {/* Routes */}
-      <main id="main-content">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/admin" element={<AdminPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </main>
-      
-      {/* Footer - only on public portfolio */}
-      {!isAdmin && <Footer />}
-      
-      {/* AI Chatbot - only on public portfolio */}
-      {!isAdmin && <ChatBot />}
-      
-      {/* Toast notifications */}
-      <Toaster
-        position="bottom-left"
-        toastOptions={{
-          style: {
-            background: '#0D0D14',
-            color: '#F0F0F5',
-            border: '1px solid rgba(124,58,237,0.3)',
-            borderRadius: '12px',
-            fontFamily: 'Inter, sans-serif',
-          },
-        }}
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<PublicLayout />}>
+          <Route index element={<Home />} />
+          <Route path="projects" element={<AllProjects />} />
+          <Route path="blog/:slug" element={<BlogPost />} />
+        </Route>
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="projects" element={<AdminProjects />} />
+          <Route path="skills" element={<AdminSkills />} />
+          <Route path="certificates" element={<AdminCertificates />} />
+          <Route path="experience" element={<AdminExperience />} />
+          <Route path="blog" element={<AdminBlog />} />
+          <Route path="messages" element={<AdminMessages />} />
+          <Route path="testimonials" element={<AdminTestimonials />} />
+          <Route path="settings" element={<AdminSettings />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      <ToastContainer
+        position="bottom-right"
+        theme="dark"
+        toastClassName="!bg-[var(--color-surface)] !border !border-[var(--color-border)] !text-[var(--color-text)]"
+        bodyClassName="!text-sm"
+        autoClose={4000}
+        hideProgressBar
+        closeOnClick
       />
-    </div>
+    </>
   );
-}
+};
 
-function App() {
-  const [loading, setLoading] = useState(true);
-  const { theme } = useTheme();
-
-  useEffect(() => {
-    // Only dark theme is used now
-    document.documentElement.classList.add('dark');
-    document.documentElement.classList.remove('light');
-  }, []);
-
-  useEffect(() => {
-    // Init easter eggs
-    initEasterEggs();
-    
-    // Loading screen timer
-    const timer = setTimeout(() => setLoading(false), 2500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (loading) {
-    return <LoadingScreen />;
-  }
-
+const PublicLayout = () => {
+  const { profile } = useProfile();
   return (
-    <Router>
-      <AppContent theme={theme} />
-    </Router>
+    <>
+      <Navbar />
+      <AnimatePresence mode="wait">
+        <Outlet />
+      </AnimatePresence>
+      <Footer />
+      {profile.sectionVisibility.aiAssistant !== false && <SojibAssistant />}
+    </>
   );
-}
+};
+
+const App = () => (
+  <HelmetProvider>
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <AppContent />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </Provider>
+  </HelmetProvider>
+);
 
 export default App;
