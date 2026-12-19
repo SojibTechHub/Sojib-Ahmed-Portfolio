@@ -66,7 +66,7 @@ export function ChatInput({ onSend, isLoading, disabled = false }: ChatInputProp
             if (event.target.value.trim()) setEmptyAttempt(false);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Ask about projects, skills, resume…"
+          placeholder="Ask anything — projects, code, tech, বাংলা বা English…"
           maxLength={MAX_MESSAGE_LENGTH}
           rows={1}
           disabled={disabled || isLoading}

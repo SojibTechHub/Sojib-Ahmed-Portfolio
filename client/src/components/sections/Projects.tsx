@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { getProjects } from '../../api/projectsApi';
+import { trackEvent } from '../../api/analyticsApi';
 import { FALLBACK_PROJECTS } from '../../data/portfolioDefaults';
 import { Badge } from '../ui/Badge';
 import { Container } from '../ui/Container';
@@ -358,6 +359,11 @@ export const Projects = () => {
   const frontendList = allProjects.filter((p) => normalizeProjectCategory(p) === 'frontend');
   const backendList = allProjects.filter((p) => normalizeProjectCategory(p) === 'backend');
 
+  const openProjectModal = (project: Project) => {
+    setSelected(project);
+    trackEvent('projectView', project.slug || project.title);
+  };
+
   const activeList =
     currentPage === 1 ? fullStackList : currentPage === 2 ? frontendList : backendList;
   const activeMeta = pages.find((p) => p.page === currentPage) || pages[0];
@@ -441,7 +447,7 @@ export const Projects = () => {
               <ProjectCard
                 key={project._id}
                 project={project}
-                onSelect={() => setSelected(project)}
+                onSelect={() => openProjectModal(project)}
               />
             ))}
           </div>

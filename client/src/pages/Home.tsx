@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Hero } from '../components/sections/Hero';
 import { TrustBar } from '../components/sections/TrustBar';
 import { About } from '../components/sections/About';
@@ -15,10 +16,19 @@ import { FinalCTA } from '../components/sections/FinalCTA';
 import { SEO } from '../components/common/SEO';
 import { StackingSection } from '../components/ui/StackingSection';
 import { useProfile } from '../hooks/useProfile';
+import { trackEvent } from '../api/analyticsApi';
 
 export const Home = () => {
   const { profile } = useProfile();
   const vis = profile.sectionVisibility;
+
+  useEffect(() => {
+    const key = 'portfolio_viewed_session';
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, '1');
+      trackEvent('pageView');
+    }
+  }, []);
 
   const sections = [
     <Hero key="hero" />,

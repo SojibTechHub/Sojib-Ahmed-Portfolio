@@ -1,12 +1,10 @@
 export const SUGGESTED_QUESTIONS = [
-  'Who is Sojib?',
-  'Tell me about his 10 flagship projects.',
-  'What is ShopX BD Enterprise?',
-  'Tell me about FoodFlow & SkillForge.',
-  'What verified internships & certificates does he have?',
-  'Where can I get his Resume?',
-  'How can I contact him on WhatsApp?',
-  'What technologies does he know?',
+  'Who is Sojib Ahmed?',
+  'Explain ShopX BD & FoodFlow architecture',
+  'Show Sojib’s Resume & WhatsApp',
+  'বাংলায় সোজিবের সেরা প্রজেক্টগুলো বলো',
+  'Write a clean React debounce hook',
+  'What certificates & internships does he have?',
 ] as const;
 
 interface SuggestedQuestionsProps {
@@ -22,8 +20,8 @@ export function SuggestedQuestions({
 }: SuggestedQuestionsProps) {
   return (
     <section aria-label="Suggested questions" className="mb-4">
-      <p className="mb-2.5 px-0.5 text-xs font-medium text-secondary">
-        Suggested questions
+      <p className="mb-2.5 px-0.5 text-[11px] font-mono uppercase tracking-wider text-accent">
+        Try asking anything
       </p>
       <div className="flex flex-wrap gap-2">
         {questions.map((question) => (
@@ -32,7 +30,7 @@ export function SuggestedQuestions({
             type="button"
             disabled={disabled}
             onClick={() => onSelect(question)}
-            className="rounded-full border border-border bg-surface px-3 py-2 text-left text-xs leading-4 text-secondary outline-none transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:bg-surface-muted hover:text-primary focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50"
+            className="rounded-xl border border-border/90 bg-[#0b182c]/80 px-3 py-1.5 text-left text-xs leading-4 text-secondary outline-none transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50"
           >
             {question}
           </button>

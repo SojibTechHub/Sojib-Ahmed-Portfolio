@@ -1,4 +1,5 @@
-import { Github, Linkedin, Mail, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Github, Linkedin, Mail, Phone, ShieldCheck } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { useProfile } from '../../hooks/useProfile';
@@ -99,9 +100,18 @@ export const Footer = () => {
           <p>
             &copy; {currentYear} {profile.wordmark}. All rights reserved.
           </p>
-          <p className="flex items-center gap-1.5">
-            Designed with <span className="text-accent">#38BDF8</span> editorial aesthetics
-          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="flex items-center gap-1.5">
+              Designed with <span className="text-accent">#38BDF8</span> editorial aesthetics
+            </span>
+            <Link
+              to="/admin/login"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-secondary hover:border-accent/50 hover:text-accent transition-colors"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-accent" />
+              <span>Admin Login</span>
+            </Link>
+          </div>
         </div>
       </Container>
     </footer>

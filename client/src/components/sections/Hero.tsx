@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { ArrowRight, Download, FileText, Github, Linkedin, Mail } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Container } from '../ui/Container';
 import { WhatsAppIcon } from '../ui/WhatsAppIcon';
-import LanyardBadge from './LanyardBadge';
 import { useProfile } from '../../hooks/useProfile';
 import { scrollToSection } from '../../utils/helpers';
 import { Profile } from '../../types';
+
+const LanyardBadge = lazy(() => import('./LanyardBadge'));
 
 const heroStyles = `
 @keyframes heroNeon{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
@@ -401,17 +402,23 @@ export const Hero = () => {
 
           {/* Right: interactive lanyard ID card */}
           <div className="hero-portrait relative mx-auto h-[500px] sm:h-[580px] md:h-[640px] w-full max-w-[340px] sm:max-w-[360px] min-w-0 md:mx-0 md:max-w-none lg:col-span-5 md:-mt-16 md:self-start">
-            <LanyardBadge
-              front={<LanyardFront profile={profile} />}
-              back={<LanyardBack profile={profile} />}
-              cardWidth={280}
-              flipButton={false}
-              height="100%"
-              className="h-full w-full"
-              canvasExtraHeight={600}
-              canvasBleedX={320}
-              canvasBleedLeftX={800}
-            />
+            <Suspense
+              fallback={
+                <div className="mx-auto mt-10 h-[360px] w-[280px] rounded-2xl border border-[#1c1f26] bg-[#071324] animate-pulse" />
+              }
+            >
+              <LanyardBadge
+                front={<LanyardFront profile={profile} />}
+                back={<LanyardBack profile={profile} />}
+                cardWidth={280}
+                flipButton={false}
+                height="100%"
+                className="h-full w-full"
+                canvasExtraHeight={600}
+                canvasBleedX={320}
+                canvasBleedLeftX={800}
+              />
+            </Suspense>
           </div>
         </div>
       </Container>

@@ -1,7 +1,7 @@
 import { useEffect, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, ArrowUpRight, FileText } from 'lucide-react';
+import { Menu, X, ArrowUpRight, FileText, ShieldCheck } from 'lucide-react';
 import { RootState } from '../../store/store';
 import { setScrolled, toggleMobileMenu, setMobileMenu, setActiveSection } from '../../store/uiSlice';
 import { useProfile } from '../../hooks/useProfile';
@@ -26,6 +26,12 @@ export const Navbar = () => {
 
   const activeLinkLabel =
     visibleLinks.find((item) => item.href.replace('#', '') === activeSection)?.label || 'Home';
+
+  const handleAdminClick = useCallback(() => {
+    dispatch(setMobileMenu(false));
+    const hasToken = typeof window !== 'undefined' && Boolean(localStorage.getItem('adminToken'));
+    navigate(hasToken ? '/admin/dashboard' : '/admin/login');
+  }, [dispatch, navigate]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -139,6 +145,17 @@ export const Navbar = () => {
 
             <button
               type="button"
+              onClick={handleAdminClick}
+              aria-label="Admin Login"
+              title="Admin Control Panel"
+              className="hidden sm:inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 text-xs font-medium text-secondary transition-colors hover:border-accent/50 hover:text-accent"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-accent" />
+              <span className="hidden xl:inline">Admin</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => handleNavClick('#contact')}
               className="hidden md:inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-accent/40 bg-accent-subtle/60 px-3 text-xs font-semibold text-accent transition-colors hover:border-accent hover:bg-accent/20"
             >
@@ -226,6 +243,14 @@ export const Navbar = () => {
             >
               <span>Hire Me / Contact</span>
               <ArrowUpRight className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleAdminClick}
+              className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-border bg-surface/80 text-secondary hover:text-accent hover:border-accent/40 font-medium text-xs transition-colors"
+            >
+              <ShieldCheck className="w-4 h-4 text-accent" />
+              <span>Admin Login / Control Center</span>
             </button>
           </div>
         </div>

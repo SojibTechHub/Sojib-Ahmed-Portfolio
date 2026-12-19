@@ -26,7 +26,7 @@ const PROJECT_IMAGE_PRESETS = [
   { label: 'Issue Tracker', value: '/images/issuetracker.png' },
   { label: 'Pet Adoption', value: '/images/petadoption.png' },
   { label: 'Job Finder', value: '/images/jobfinder.png' },
-  { label: 'Books API', value: '/images/digitools.png' },
+  { label: 'Books API', value: '/images/booksplatform.png' },
 ];
 
 const emptyProject = {

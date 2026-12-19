@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { FileDown, FileText, Phone, Mail, MapPin, Cake, ExternalLink } from 'lucide-react';
 import api from '../../api/axiosInstance';
+import { trackEvent } from '../../api/analyticsApi';
 import { Container } from '../ui/Container';
 import { SectionHeading } from '../ui/SectionHeading';
 import { useProfile } from '../../hooks/useProfile';
@@ -170,6 +171,7 @@ export const CV = () => {
                   href={profile.resumeDownloadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent('resumeClick', 'download')}
                   className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[linear-gradient(180deg,#3b9bff_0%,#1565e8_100%)] px-5 text-sm font-medium text-[#031024] shadow-[0_10px_35px_-10px_rgba(59,130,246,0.85)] transition-all hover:brightness-110"
                 >
                   <FileDown className="w-4 h-4" />
@@ -180,6 +182,7 @@ export const CV = () => {
                   href={profile.resumeViewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent('resumeClick', 'drive-view')}
                   className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-accent/40 bg-surface-muted/70 px-5 text-sm font-medium text-primary transition-all hover:border-accent/70 hover:bg-surface-elevated"
                 >
                   <ExternalLink className="w-4 h-4 text-accent" />
@@ -190,6 +193,7 @@ export const CV = () => {
                   href="/resume.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent('resumeClick', 'local-pdf')}
                   className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-border bg-surface/70 px-5 text-xs font-mono text-secondary transition-all hover:border-accent/50 hover:text-accent"
                 >
                   <FileText className="w-3.5 h-3.5" />

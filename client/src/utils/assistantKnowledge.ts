@@ -33,7 +33,7 @@ export const assistantKnowledge = {
 };
 
 export const assistantWelcomeMessage =
-  "Hi! I'm Sojib AI 👋 Ask me anything about Sojib Ahmed — his 10 flagship projects, 36+ tech skills, FlyRank/Programming Hero credentials, services, or WhatsApp contact.";
+  "Hi! I'm **Sojib AI** (powered by Gemini). Ask me **anything** — about Sojib's 10 projects, 36+ skills, Resume/WhatsApp, OR any coding, React, Next.js, backend, or tech question in **English or বাংলা**!";
 
 export function generateLocalAssistantReply(rawInput: string, liveProfile?: Profile): string {
   const q = rawInput.toLowerCase().trim();

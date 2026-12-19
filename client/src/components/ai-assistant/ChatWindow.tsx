@@ -54,13 +54,13 @@ export function ChatWindow({
       aria-hidden={!isOpen}
       onKeyDown={handleKeyDown}
       className={cn(
-        'fixed z-[120] flex flex-col overflow-hidden rounded-[20px] border border-border bg-surface text-primary shadow-[0_24px_80px_-24px_rgb(0_0_0/0.65)] ring-1 ring-white/10 transition-all duration-300 ease-out',
+        'fixed z-[120] flex flex-col overflow-hidden rounded-2xl border border-accent/25 bg-[#050d1a]/95 backdrop-blur-2xl text-primary shadow-[0_28px_90px_-20px_rgba(2,8,20,0.9)] ring-1 ring-white/10 transition-all duration-300 ease-out',
         isOpen
           ? 'translate-y-0 scale-100 opacity-100'
           : 'pointer-events-none translate-y-4 scale-95 opacity-0',
         isMinimized
-          ? 'inset-x-3 bottom-3 top-auto h-auto sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[380px]'
-          : 'inset-x-3 bottom-3 top-auto h-[min(500px,calc(100dvh-88px))] max-h-[calc(100dvh-24px)] sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(540px,calc(100dvh-116px))] sm:max-h-[calc(100dvh-116px)] sm:w-[380px]'
+          ? 'inset-x-3 bottom-3 top-auto h-auto sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[400px]'
+          : 'inset-x-3 bottom-3 top-auto h-[min(520px,calc(100dvh-88px))] max-h-[calc(100dvh-24px)] sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(560px,calc(100dvh-116px))] sm:max-h-[calc(100dvh-116px)] sm:w-[400px]'
       )}
     >
       <span id="sojib-ai-assistant-title" className="sr-only">
