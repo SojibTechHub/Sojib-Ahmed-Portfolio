@@ -31,7 +31,11 @@ export const changePassword = async (req, res, next) => {
     if (!currentPassword || !newPassword) {
       return errorResponse(res, 'Current and new password required', 400);
     }
+    if (req.admin?._id === 'env-admin') {
+      return errorResponse(res, 'Update ADMIN_PASSWORD in server/.env or connect MongoDB first', 400);
+    }
     const admin = await Admin.findById(req.admin._id);
+    if (!admin) return errorResponse(res, 'Admin account not found', 404);
     if (!(await admin.comparePassword(currentPassword))) {
       return errorResponse(res, 'Current password is incorrect', 401);
     }

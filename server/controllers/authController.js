@@ -21,12 +21,14 @@ export const login = async (req, res, next) => {
       return errorResponse(res, 'Email and password are required', 400);
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = String(email).toLowerCase().trim();
+    const rawPassword = String(password);
+    const trimmedPassword = rawPassword.trim();
     const configured = getConfiguredAdmin();
     const matchesConfigured =
       Boolean(configured.email && configured.password) &&
       normalizedEmail === configured.email &&
-      password === configured.password;
+      (rawPassword === configured.password || trimmedPassword === configured.password);
 
     if (mongoose.connection.readyState !== 1) {
       if (!matchesConfigured) {

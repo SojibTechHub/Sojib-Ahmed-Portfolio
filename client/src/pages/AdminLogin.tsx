@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'react-toastify';
-import { Eye, EyeOff, Lock } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock } from 'lucide-react';
 import { adminLogin } from '../api/adminApi';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -13,6 +13,7 @@ export const AdminLogin = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const { register, handleSubmit, formState: { errors } } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -20,13 +21,20 @@ export const AdminLogin = () => {
 
   const onSubmit = async (data: LoginFormData) => {
     setLoading(true);
+    setServerError(null);
     try {
-      const res = await adminLogin(data.email, data.password);
+      const res = await adminLogin(data.email.trim(), data.password.trim());
       localStorage.setItem('adminToken', res.data.token);
       toast.success('Welcome back!');
       navigate('/admin/dashboard');
     } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Invalid credentials');
+      const msg =
+        err.response?.data?.message ||
+        (err.code === 'ERR_NETWORK'
+          ? 'Cannot reach backend server (http://localhost:5000). Make sure server is running.'
+          : 'Invalid email or password');
+      setServerError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -35,19 +43,60 @@ export const AdminLogin = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg)] px-4">
       <div className="w-full max-w-md">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--color-accent)] hover:underline mb-6"
+        >
+          <ArrowLeft size={14} />
+          <span>Back to Portfolio</span>
+        </Link>
+
         <div className="text-center mb-8">
           <h1 className="text-3xl font-display font-bold gradient-text mb-2">Admin Login</h1>
-          <p className="text-sm text-[var(--color-muted)]">Enter your credentials to access the dashboard</p>
+          <p className="text-sm text-[var(--color-muted)]">
+            Sign in with your configured admin credentials to manage A–Z content
+          </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="glass rounded-2xl p-8 space-y-5">
-          <Input label="Email" type="email" placeholder="sojibahmedshorif25@gmail.com" error={errors.email?.message} {...register('email')} />
+        <form onSubmit={handleSubmit(onSubmit)} className="glass rounded-2xl p-6 sm:p-8 space-y-5">
+          {serverError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300"
+            >
+              <AlertCircle size={16} className="shrink-0 mt-0.5" />
+              <span>{serverError}</span>
+            </div>
+          )}
+
+          <Input
+            label="Email"
+            type="email"
+            autoComplete="email"
+            placeholder="sojibahmedshorif25@gmail.com"
+            error={errors.email?.message}
+            {...register('email')}
+          />
+
           <div className="relative">
-            <Input label="Password" type={showPassword ? 'text' : 'password'} placeholder="Enter password" error={errors.password?.message} {...register('password')} />
-            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-9 text-[var(--color-muted)] hover:text-[var(--color-text)]">
+            <Input
+              label="Password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              placeholder="Enter password"
+              error={errors.password?.message}
+              {...register('password')}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-3 top-9 text-[var(--color-muted)] hover:text-[var(--color-text)]"
+            >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
+
           <Button type="submit" loading={loading} icon={<Lock size={16} />} className="w-full">
             Sign In
           </Button>
