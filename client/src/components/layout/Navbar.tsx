@@ -27,11 +27,13 @@ export const Navbar = () => {
   const activeLinkLabel =
     visibleLinks.find((item) => item.href.replace('#', '') === activeSection)?.label || 'Home';
 
+  const isAdminAuthenticated =
+    typeof window !== 'undefined' && Boolean(localStorage.getItem('adminToken'));
+
   const handleAdminClick = useCallback(() => {
     dispatch(setMobileMenu(false));
-    const hasToken = typeof window !== 'undefined' && Boolean(localStorage.getItem('adminToken'));
-    navigate(hasToken ? '/admin/dashboard' : '/admin/login');
-  }, [dispatch, navigate]);
+    navigate(isAdminAuthenticated ? '/admin/dashboard' : '/admin/login');
+  }, [dispatch, isAdminAuthenticated, navigate]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -146,12 +148,17 @@ export const Navbar = () => {
             <button
               type="button"
               onClick={handleAdminClick}
-              aria-label="Admin Login"
-              title="Admin Control Panel"
-              className="hidden sm:inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 text-xs font-medium text-secondary transition-colors hover:border-accent/50 hover:text-accent"
+              aria-label={isAdminAuthenticated ? 'Open Admin Control Center' : 'Admin Login'}
+              title={isAdminAuthenticated ? 'Open Admin Control Center' : 'Admin Login'}
+              className={cn(
+                'hidden sm:inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors',
+                isAdminAuthenticated
+                  ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                  : 'border-border bg-surface text-secondary hover:border-accent/50 hover:text-accent'
+              )}
             >
               <ShieldCheck className="h-3.5 w-3.5 text-accent" />
-              <span className="hidden xl:inline">Admin</span>
+              <span className="hidden xl:inline">{isAdminAuthenticated ? 'Admin Panel' : 'Admin'}</span>
             </button>
 
             <button
@@ -250,7 +257,7 @@ export const Navbar = () => {
               className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-border bg-surface/80 text-secondary hover:text-accent hover:border-accent/40 font-medium text-xs transition-colors"
             >
               <ShieldCheck className="w-4 h-4 text-accent" />
-              <span>Admin Login / Control Center</span>
+              <span>{isAdminAuthenticated ? 'Open Admin Control Center' : 'Admin Login / Control Center'}</span>
             </button>
           </div>
         </div>

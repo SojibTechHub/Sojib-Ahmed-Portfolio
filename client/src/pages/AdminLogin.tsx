@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'react-toastify';
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, X } from 'lucide-react';
 import { adminLogin } from '../api/adminApi';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -43,13 +43,24 @@ export const AdminLogin = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg)] px-4">
       <div className="w-full max-w-md">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--color-accent)] hover:underline mb-6"
-        >
-          <ArrowLeft size={14} />
-          <span>Back to Portfolio</span>
-        </Link>
+        <div className="flex items-center justify-between gap-3 mb-6">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--color-accent)] hover:underline"
+          >
+            <ArrowLeft size={14} />
+            <span>Back to Portfolio</span>
+          </Link>
+
+          <Link
+            to="/"
+            aria-label="Close Admin Login"
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1 text-xs font-medium text-[var(--color-muted)] hover:border-[var(--color-accent)]/50 hover:text-[var(--color-text)] transition-colors"
+          >
+            <X size={14} />
+            <span>Close</span>
+          </Link>
+        </div>
 
         <div className="text-center mb-8">
           <h1 className="text-3xl font-display font-bold gradient-text mb-2">Admin Login</h1>
