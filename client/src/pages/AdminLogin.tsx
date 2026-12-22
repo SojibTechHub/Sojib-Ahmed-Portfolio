@@ -31,11 +31,14 @@ export const AdminLogin = () => {
       toast.success('Welcome back!');
       navigate('/admin/dashboard');
     } catch (err: any) {
+      const status = err.response?.status;
       const msg =
-        err.response?.data?.message ||
-        (err.code === 'ERR_NETWORK'
-          ? 'Cannot reach backend server (http://localhost:5000). Make sure server is running.'
-          : err.message || 'Invalid email or password');
+        status === 405
+          ? 'Backend API is not connected on this domain (HTTP 405). Deploy the backend server and set VITE_API_URL or route /api/* to the server.'
+          : err.response?.data?.message ||
+            (err.code === 'ERR_NETWORK'
+              ? 'Cannot reach backend server (http://localhost:5000). Make sure server is running.'
+              : err.message || 'Invalid email or password');
       setServerError(msg);
       toast.error(msg);
     } finally {

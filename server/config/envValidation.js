@@ -1,15 +1,14 @@
-const requiredVars = [
-  'MONGODB_URI',
-  'JWT_SECRET',
-  'JWT_EXPIRES_IN',
-];
+const requiredVars = ['MONGODB_URI', 'JWT_SECRET'];
 
 export const validateEnv = () => {
-  for (const v of requiredVars) {
-    if (!process.env[v]) {
-      console.error(`Missing required environment variable: ${v}`);
+  if (!process.env.JWT_EXPIRES_IN) {
+    process.env.JWT_EXPIRES_IN = '7d';
+  }
+  const missing = requiredVars.filter((v) => !process.env[v]);
+  if (missing.length > 0) {
+    console.warn(`Missing environment variables: ${missing.join(', ')}`);
+    if (!process.env.VERCEL) {
       process.exit(1);
     }
   }
-  console.log('All required environment variables are set.');
 };
