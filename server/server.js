@@ -60,8 +60,25 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 app.use(morgan('dev'));
 
+app.get('/api/health', async (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    await connectDB();
+  }
+  res.json({
+    ok: true,
+    dbConnected: mongoose.connection.readyState === 1,
+    hasMongoUri: Boolean(process.env.MONGODB_URI),
+    hasJwtSecret: Boolean(process.env.JWT_SECRET),
+    hasAdminEnv: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD),
+    geminiKeysCount: getGeminiKeys().length,
+  });
+});
+
 app.get('/api/profile', async (req, res, next) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      await connectDB();
+    }
     if (mongoose.connection.readyState !== 1) {
       return successResponse(res, {});
     }
@@ -72,7 +89,10 @@ app.get('/api/profile', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {
+    await connectDB();
+  }
   if (mongoose.connection.readyState === 1) return next();
   if (
     req.path === '/api/portfolio-chat' ||
