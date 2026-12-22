@@ -24,6 +24,9 @@ export const AdminLogin = () => {
     setServerError(null);
     try {
       const res = await adminLogin(data.email.trim(), data.password.trim());
+      if (!res || typeof res !== 'object' || !res?.data?.token) {
+        throw new Error('Backend API did not return a login token. Make sure the backend server is running and VITE_API_URL is configured.');
+      }
       localStorage.setItem('adminToken', res.data.token);
       toast.success('Welcome back!');
       navigate('/admin/dashboard');
@@ -32,7 +35,7 @@ export const AdminLogin = () => {
         err.response?.data?.message ||
         (err.code === 'ERR_NETWORK'
           ? 'Cannot reach backend server (http://localhost:5000). Make sure server is running.'
-          : 'Invalid email or password');
+          : err.message || 'Invalid email or password');
       setServerError(msg);
       toast.error(msg);
     } finally {

@@ -32,6 +32,7 @@ validateEnv();
 await connectDB();
 
 const app = express();
+app.set('trust proxy', 1);
 
 const allowedOrigins = new Set([
   'http://localhost:3000',
