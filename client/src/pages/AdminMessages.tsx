@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Mail, MailOpen, Trash2, ChevronDown } from 'lucide-react';
+import { Mail, MailOpen, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { getAdminMessages, markMessageRead, deleteAdminMessage } from '../api/adminApi';
 import { Card } from '../components/ui/Card';
