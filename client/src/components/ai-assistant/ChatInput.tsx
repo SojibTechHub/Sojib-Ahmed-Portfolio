@@ -52,8 +52,8 @@ export function ChatInput({ onSend, isLoading, disabled = false }: ChatInputProp
   }
 
   return (
-    <div className="shrink-0 border-t border-border bg-surface px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-4">
-      <div className="flex items-end gap-2 rounded-2xl border border-border bg-surface-muted p-1.5 transition focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/20">
+    <div className="shrink-0 border-t border-accent/20 bg-[#061020]/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-4">
+      <div className="flex items-end gap-2 rounded-2xl border border-border/90 bg-[#0a172b] p-1.5 transition focus-within:border-accent/65 focus-within:ring-2 focus-within:ring-accent/20">
         <label htmlFor="sojib-chat-input" className="sr-only">
           Message Sojib
         </label>

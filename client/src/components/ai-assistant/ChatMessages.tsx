@@ -38,7 +38,7 @@ export function ChatMessages({
       data-lenis-prevent-touch
       onWheel={(e) => e.stopPropagation()}
       onTouchMove={(e) => e.stopPropagation()}
-      className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4"
+      className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-[radial-gradient(circle_at_top_right,rgba(56,189,248,0.07),transparent_50%)] px-4 py-4"
       role="log"
       aria-live="polite"
       aria-relevant="additions"

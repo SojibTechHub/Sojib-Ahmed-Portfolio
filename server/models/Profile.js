@@ -144,14 +144,6 @@ const profileSchema = new mongoose.Schema({
         description:
           'Built high-concurrency APIs (Pet Adoption, Job Finder, Books Platform) and real-time multi-role logistics systems with JWT, Better Auth, Socket.IO, and Upstash Redis.',
       },
-      {
-        id: 'enterprise-ai',
-        phase: 'Enterprise & AI',
-        period: 'Aug 2026 – Present',
-        title: 'ShopX BD, FoodFlow, SkillForge, StartupForge & Industry Roles',
-        description:
-          'Shipped flagship AI & WebRTC platforms, earned Programming Hero Recommendation & Batch 13 Excellence, and verified records with FlyRank and Datheon AI Systems.',
-      },
     ],
   },
   sectionVisibility: {

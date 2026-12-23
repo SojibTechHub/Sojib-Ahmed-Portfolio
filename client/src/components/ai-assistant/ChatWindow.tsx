@@ -54,7 +54,7 @@ export function ChatWindow({
       aria-hidden={!isOpen}
       onKeyDown={handleKeyDown}
       className={cn(
-        'fixed z-[120] flex flex-col overflow-hidden rounded-2xl border border-accent/25 bg-[#050d1a]/95 backdrop-blur-2xl text-primary shadow-[0_28px_90px_-20px_rgba(2,8,20,0.9)] ring-1 ring-white/10 transition-all duration-300 ease-out',
+        'fixed z-[120] flex flex-col overflow-hidden rounded-[22px] border border-accent/30 bg-[#040c18]/95 backdrop-blur-2xl text-primary shadow-[0_32px_100px_-20px_rgba(2,8,20,0.95),0_0_40px_-15px_rgba(56,189,248,0.22)] ring-1 ring-white/10 transition-all duration-300 ease-out',
         isOpen
           ? 'translate-y-0 scale-100 opacity-100'
           : 'pointer-events-none translate-y-4 scale-95 opacity-0',
