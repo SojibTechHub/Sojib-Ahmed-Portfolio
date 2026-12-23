@@ -195,8 +195,7 @@ export const AdminSettings = () => {
               </div>
               <div className="flex flex-wrap gap-2">
                 {[
-                  { label: 'Live Portrait (/images/hero.jpg)', value: '/images/hero.jpg' },
-                  { label: 'Card Portrait (/assets/images/profile-card.jpg)', value: '/assets/images/profile-card.jpg' },
+                  { label: 'Default Portrait (/images/hero.jpg)', value: '/images/hero.jpg' },
                 ].map((preset) => (
                   <button
                     key={preset.value}

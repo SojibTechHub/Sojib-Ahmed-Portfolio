@@ -452,7 +452,7 @@ export default function LanyardBadge({
       inner.style.setProperty('--lyd-shine', (50 + Math.sin(spin.a) * 70 + swing * 90).toFixed(1) + '%');
     };
 
-    type Drag = { id: number; ox: number; oy: number; tx: number; ty: number; sx: number; sy: number; moved: boolean };
+    type Drag = { id: number; ox: number; oy: number; tx: number; ty: number; sx: number; sy: number; moved: boolean; isTouch: boolean };
     let drag: Drag | null = null;
     const local = (e: PointerEvent) => {
       const r = root.getBoundingClientRect();
@@ -467,25 +467,32 @@ export default function LanyardBadge({
       if (e.button > 0) return;
       if (e.target instanceof Element && e.target.closest('a, button, input, textarea, select, [data-lanyard-link]')) return;
       const [x, y] = local(e);
+      const isTouch = e.pointerType === 'touch';
       const T = pts[iT];
-      drag = { id: e.pointerId, ox: T.x - x, oy: T.y - y, tx: T.x, ty: T.y, sx: x, sy: y, moved: false };
-      pts[iT].w = 0;
-      card.setPointerCapture(e.pointerId);
-      card.style.cursor = 'grabbing';
+      drag = { id: e.pointerId, ox: T.x - x, oy: T.y - y, tx: T.x, ty: T.y, sx: x, sy: y, moved: false, isTouch };
+      if (!isTouch) {
+        pts[iT].w = 0;
+        card.setPointerCapture(e.pointerId);
+        card.style.cursor = 'grabbing';
+      }
     };
     const onMove = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return;
       const [x, y] = local(e);
+      if (Math.hypot(x - drag.sx, y - drag.sy) > 6) drag.moved = true;
+      if (drag.isTouch) return;
       drag.tx = x + drag.ox;
       drag.ty = y + drag.oy;
-      if (Math.hypot(x - drag.sx, y - drag.sy) > 5) drag.moved = true;
     };
     const onUp = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return;
-      if (!drag.moved) flip();
+      const wasTouch = drag.isTouch;
+      if (!drag.moved && e.type !== 'pointercancel') flip();
       drag = null;
-      pts[iT].w = 0.8;
-      card.style.cursor = 'grab';
+      if (!wasTouch) {
+        pts[iT].w = 0.8;
+        card.style.cursor = 'grab';
+      }
     };
     card.addEventListener('pointerdown', onDown);
     card.addEventListener('pointermove', onMove);
@@ -639,7 +646,7 @@ export default function LanyardBadge({
         }}
         aria-pressed={showBack}
         className="absolute left-0 top-0 outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        style={{ width: cw, height: ch + ringR + clipH, transformOrigin: '50% 0', cursor: 'grab', touchAction: 'none', willChange: 'transform' }}
+        style={{ width: cw, height: ch + ringR + clipH, transformOrigin: '50% 0', cursor: 'grab', touchAction: 'pan-y', willChange: 'transform' }}
       >
         <div
           aria-hidden="true"
