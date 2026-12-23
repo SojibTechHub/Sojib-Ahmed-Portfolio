@@ -39,9 +39,13 @@ const RouteFallback = () => (
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { staleTime: 300000, retry: 1, refetchOnWindowFocus: false },
+    queries: { staleTime: 300000, retry: 0, refetchOnWindowFocus: false },
   },
 });
+
+const withSuspense = (node: React.ReactNode) => (
+  <Suspense fallback={<RouteFallback />}>{node}</Suspense>
+);
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const token = localStorage.getItem('adminToken');
@@ -56,29 +60,27 @@ const AppContent = () => {
   return (
     <>
       <ScrollToTop />
-      <Suspense fallback={<RouteFallback />}>
-        <Routes>
-          <Route path="/" element={<PublicLayout />}>
-            <Route index element={<Home />} />
-            <Route path="projects" element={<AllProjects />} />
-            <Route path="blog/:slug" element={<BlogPost />} />
-          </Route>
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
-            <Route index element={<Navigate to="/admin/dashboard" replace />} />
-            <Route path="dashboard" element={<AdminDashboard />} />
-            <Route path="projects" element={<AdminProjects />} />
-            <Route path="skills" element={<AdminSkills />} />
-            <Route path="certificates" element={<AdminCertificates />} />
-            <Route path="experience" element={<AdminExperience />} />
-            <Route path="blog" element={<AdminBlog />} />
-            <Route path="messages" element={<AdminMessages />} />
-            <Route path="testimonials" element={<AdminTestimonials />} />
-            <Route path="settings" element={<AdminSettings />} />
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
+      <Routes>
+        <Route path="/" element={<PublicLayout />}>
+          <Route index element={<Home />} />
+          <Route path="projects" element={withSuspense(<AllProjects />)} />
+          <Route path="blog/:slug" element={withSuspense(<BlogPost />)} />
+        </Route>
+        <Route path="/admin/login" element={withSuspense(<AdminLogin />)} />
+        <Route path="/admin" element={<ProtectedRoute>{withSuspense(<AdminLayout />)}</ProtectedRoute>}>
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="dashboard" element={withSuspense(<AdminDashboard />)} />
+          <Route path="projects" element={withSuspense(<AdminProjects />)} />
+          <Route path="skills" element={withSuspense(<AdminSkills />)} />
+          <Route path="certificates" element={withSuspense(<AdminCertificates />)} />
+          <Route path="experience" element={withSuspense(<AdminExperience />)} />
+          <Route path="blog" element={withSuspense(<AdminBlog />)} />
+          <Route path="messages" element={withSuspense(<AdminMessages />)} />
+          <Route path="testimonials" element={withSuspense(<AdminTestimonials />)} />
+          <Route path="settings" element={withSuspense(<AdminSettings />)} />
+        </Route>
+        <Route path="*" element={withSuspense(<NotFound />)} />
+      </Routes>
       <ToastContainer
         position="bottom-right"
         theme="dark"

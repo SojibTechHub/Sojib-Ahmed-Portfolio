@@ -30,10 +30,10 @@ export const AllProjects = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTech, setSelectedTech] = useState('All Tech');
   const [selected, setSelected] = useState<Project | null>(null);
-  const { data, isLoading } = useQuery({ queryKey: ['projects'], queryFn: getProjects, staleTime: 300000, retry: 1 });
+  const { data } = useQuery({ queryKey: ['projects'], queryFn: getProjects, staleTime: 300000, retry: 0 });
 
   const apiList = toProjectArray(data);
-  const allProjects: Project[] = isLoading ? [] : apiList.length > 0 ? apiList : FALLBACK_PROJECTS;
+  const allProjects: Project[] = apiList.length > 0 ? apiList : FALLBACK_PROJECTS;
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

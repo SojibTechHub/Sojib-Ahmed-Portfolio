@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Download, FileText, Github, Linkedin, Mail } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -7,8 +7,7 @@ import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { useProfile } from '../../hooks/useProfile';
 import { scrollToSection } from '../../utils/helpers';
 import { Profile } from '../../types';
-
-const LanyardBadge = lazy(() => import('./LanyardBadge'));
+import LanyardBadge from './LanyardBadge';
 
 const heroStyles = `
 @keyframes heroFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -269,6 +268,8 @@ function LanyardFront({ profile }: { profile: Profile }) {
         <img
           src={profile.photo}
           alt={`${profile.name} developer ID card`}
+          fetchPriority="high"
+          decoding="sync"
           onError={() => setImgError(true)}
           className="h-full w-full object-cover object-top"
           style={{ filter: 'contrast(1.06) brightness(1.06) saturate(1.04)' }}
@@ -402,23 +403,17 @@ export const Hero = () => {
 
           {/* Right: interactive lanyard ID card */}
           <div className="hero-portrait relative mx-auto h-[520px] sm:h-[600px] md:h-[640px] w-full max-w-[340px] sm:max-w-[360px] min-w-0 md:mx-0 md:max-w-none lg:col-span-5 md:-mt-16 md:self-start">
-            <Suspense
-              fallback={
-                <div className="mx-auto mt-10 h-[360px] w-[260px] sm:w-[280px] rounded-2xl border border-[#1c1f26] bg-[#071324] animate-pulse" />
-              }
-            >
-              <LanyardBadge
-                front={<LanyardFront profile={profile} />}
-                back={<LanyardBack profile={profile} />}
-                cardWidth={isMobileViewport ? 248 : 280}
-                flipButton={false}
-                height="100%"
-                className="h-full w-full"
-                canvasExtraHeight={120}
-                canvasBleedX={140}
-                canvasBleedLeftX={180}
-              />
-            </Suspense>
+            <LanyardBadge
+              front={<LanyardFront profile={profile} />}
+              back={<LanyardBack profile={profile} />}
+              cardWidth={isMobileViewport ? 248 : 280}
+              flipButton={false}
+              height="100%"
+              className="h-full w-full"
+              canvasExtraHeight={120}
+              canvasBleedX={140}
+              canvasBleedLeftX={180}
+            />
           </div>
         </div>
       </Container>

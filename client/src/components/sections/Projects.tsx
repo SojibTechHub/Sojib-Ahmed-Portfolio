@@ -19,7 +19,6 @@ import { Badge } from '../ui/Badge';
 import { Container } from '../ui/Container';
 import { Modal } from '../ui/Modal';
 import { SectionHeading } from '../ui/SectionHeading';
-import { Skeleton } from '../ui/Skeleton';
 import { Project } from '../../types';
 import { cn, scrollToSection } from '../../utils/helpers';
 
@@ -350,10 +349,10 @@ const pages = [
 export const Projects = () => {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [selected, setSelected] = useState<Project | null>(null);
-  const { data, isLoading } = useQuery({ queryKey: ['projects'], queryFn: getProjects, staleTime: 300000, retry: 1 });
+  const { data } = useQuery({ queryKey: ['projects'], queryFn: getProjects, staleTime: 300000, retry: 0 });
 
   const apiList = toProjectArray(data);
-  const allProjects: Project[] = isLoading ? [] : apiList.length > 0 ? apiList : FALLBACK_PROJECTS;
+  const allProjects: Project[] = apiList.length > 0 ? apiList : FALLBACK_PROJECTS;
 
   const fullStackList = allProjects.filter((p) => normalizeProjectCategory(p) === 'full-stack').slice(0, 4);
   const frontendList = allProjects.filter((p) => normalizeProjectCategory(p) === 'frontend');
@@ -421,18 +420,7 @@ export const Projects = () => {
           </Link>
         </div>
 
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="space-y-4">
-                <Skeleton className="h-48" />
-                <Skeleton className="h-4 w-20" />
-                <Skeleton className="h-6 w-3/4" />
-                <Skeleton className="h-4 w-full" />
-              </div>
-            ))}
-          </div>
-        ) : activeList.length === 0 ? (
+        {activeList.length === 0 ? (
           <div className="rounded-2xl border border-border bg-surface p-12 text-center">
             <p className="text-secondary text-base">No projects in this page yet.</p>
           </div>
