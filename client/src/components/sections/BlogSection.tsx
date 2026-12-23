@@ -14,7 +14,7 @@ export const BlogSection = () => {
   const [search, setSearch] = useState('');
   const [selectedCat, setSelectedCat] = useState('All');
 
-  const { data } = useQuery({ queryKey: ['blogs'], queryFn: () => getBlogs(1), staleTime: 300000, retry: 1 });
+  const { data } = useQuery({ queryKey: ['blogs'], queryFn: () => getBlogs(1), staleTime: 300000, retry: 0 });
 
   const apiBlogs: Blog[] = data?.data?.blogs || [];
   const allBlogs = apiBlogs.length > 0 ? apiBlogs : FALLBACK_BLOGS;
@@ -99,7 +99,7 @@ export const BlogSection = () => {
             {blogs.map((post) => (
               <article
                 key={post._id}
-                className="group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl border border-border bg-surface hover:border-accent/40 hover:bg-surface-elevated transition-all duration-300"
+                className="group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl border border-border bg-surface hover:border-accent/40 hover:bg-surface-elevated transition-[background-color,border-color] duration-200"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-3 text-xs font-mono text-secondary-muted">

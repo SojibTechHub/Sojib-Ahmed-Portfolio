@@ -17,16 +17,16 @@ import { SEO } from '../components/common/SEO';
 import { Project } from '../types';
 
 const PROJECT_IMAGE_PRESETS = [
-  { label: 'ShopX BD', value: '/images/shopx.png' },
-  { label: 'FoodFlow', value: '/images/foodflow.png' },
-  { label: 'SkillForge', value: '/images/skillforge.png' },
-  { label: 'StartupForge', value: '/images/startupforge.png' },
-  { label: 'TypeMarket', value: '/images/typemarket.png' },
-  { label: 'InvestProp AI', value: '/images/investprop.png' },
-  { label: 'Issue Tracker', value: '/images/issuetracker.png' },
-  { label: 'Pet Adoption', value: '/images/petadoption.png' },
-  { label: 'Job Finder', value: '/images/jobfinder.png' },
-  { label: 'Books API', value: '/images/booksplatform.png' },
+  { label: 'ShopX BD', value: '/images/shopx.jpg' },
+  { label: 'FoodFlow', value: '/images/foodflow.jpg' },
+  { label: 'SkillForge', value: '/images/skillforge.jpg' },
+  { label: 'StartupForge', value: '/images/startupforge.jpg' },
+  { label: 'TypeMarket', value: '/images/typemarket.jpg' },
+  { label: 'InvestProp AI', value: '/images/investprop.jpg' },
+  { label: 'Issue Tracker', value: '/images/issuetracker.jpg' },
+  { label: 'Pet Adoption', value: '/images/petadoption.jpg' },
+  { label: 'Job Finder', value: '/images/jobfinder.jpg' },
+  { label: 'Books API', value: '/images/booksplatform.jpg' },
 ];
 
 const emptyProject = {

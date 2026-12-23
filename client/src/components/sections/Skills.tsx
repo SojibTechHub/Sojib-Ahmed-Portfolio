@@ -139,7 +139,7 @@ function TechBadge({ skill }: { skill: Skill }) {
 }
 
 export const Skills = () => {
-  const { data } = useQuery({ queryKey: ['skills'], queryFn: getSkills, staleTime: 300000, retry: 1 });
+  const { data } = useQuery({ queryKey: ['skills'], queryFn: getSkills, staleTime: 300000, retry: 0 });
   const [activeTab, setActiveTab] = useState<string>('all');
 
   const apiSkills: Skill[] = data?.data?.skills || [];

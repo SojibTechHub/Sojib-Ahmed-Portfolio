@@ -13,7 +13,7 @@ export const Testimonials = () => {
     queryKey: ['testimonials'],
     queryFn: () => api.get('/testimonials').then((r) => r.data),
     staleTime: 300000,
-    retry: 1,
+    retry: 0,
   });
 
   const testimonials: Testimonial[] = Array.isArray(data?.data) ? data.data : [];
@@ -33,7 +33,7 @@ export const Testimonials = () => {
           {testimonials.map((t) => (
             <article
               key={t._id}
-              className="group relative flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 transition-all duration-300 hover:border-accent/40 hover:shadow-glow"
+              className="group relative flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 transition-[border-color,box-shadow] duration-200 hover:border-accent/40 hover:shadow-glow"
             >
               <div>
                 <div className="flex items-center justify-between gap-3 mb-4">

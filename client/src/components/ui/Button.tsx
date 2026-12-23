@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { cn } from '../../utils/helpers';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -19,7 +18,7 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const base =
-    'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent text-sm font-medium outline-none transition-all duration-200 select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-px disabled:pointer-events-none disabled:opacity-50';
+    'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent text-sm font-medium outline-none transition-[transform,color,background-color,border-color,box-shadow] duration-150 select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background hover:scale-[1.01] active:scale-[0.99] active:translate-y-px disabled:pointer-events-none disabled:opacity-50';
   const sizes = {
     sm: 'h-8 gap-1.5 rounded-md px-3 text-xs',
     md: 'h-10 px-4 text-sm',
@@ -33,12 +32,10 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   return (
-    <motion.button
-      whileHover={{ scale: 1.01 }}
-      whileTap={{ scale: 0.99 }}
+    <button
       className={cn(base, sizes[size], variants[variant], loading && 'opacity-70', className)}
       disabled={loading || disabled}
-      {...(props as any)}
+      {...props}
     >
       {loading ? (
         <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
@@ -49,6 +46,6 @@ export const Button: React.FC<ButtonProps> = ({
         icon
       )}
       {children}
-    </motion.button>
+    </button>
   );
 };

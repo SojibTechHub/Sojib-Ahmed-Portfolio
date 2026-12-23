@@ -83,7 +83,7 @@ export const FloatingChatButton = forwardRef<HTMLButtonElement, FloatingChatButt
           {!isOpen && showWelcome && (
             <span
               role="tooltip"
-              className="sojib-launcher-welcome absolute bottom-full right-0 mb-3 w-max max-w-[min(250px,calc(100vw-40px))] rounded-2xl border border-accent/35 bg-[#071529]/95 px-3.5 py-2.5 text-left text-xs font-medium leading-5 text-primary backdrop-blur-xl shadow-[0_16px_40px_-12px_rgba(0,0,0,0.8)]"
+              className="sojib-launcher-welcome absolute bottom-full right-0 mb-3 w-max max-w-[min(250px,calc(100vw-40px))] rounded-2xl border border-accent/35 bg-[#071529]/[0.98] px-3.5 py-2.5 text-left text-xs font-medium leading-5 text-primary shadow-[0_16px_40px_-12px_rgba(0,0,0,0.8)]"
             >
               Hi! Ask <span className="text-accent font-semibold">Sojib AI</span> anything 👋
             </span>

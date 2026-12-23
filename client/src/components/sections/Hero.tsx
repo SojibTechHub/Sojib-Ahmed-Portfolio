@@ -373,7 +373,7 @@ export const Hero = () => {
                 href={profile.resumeDownloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#38bdf8]/40 bg-[#071426]/70 px-5 text-sm font-medium text-[#d9edff] backdrop-blur-sm transition-all duration-200 hover:border-[#38bdf8]/70 hover:bg-[#0b2240] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/60"
+                className="w-full sm:w-auto inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#38bdf8]/40 bg-[#071426]/90 px-5 text-sm font-medium text-[#d9edff] transition-colors duration-150 hover:border-[#38bdf8]/70 hover:bg-[#0b2240] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/60"
               >
                 <Download className="h-4 w-4" />
                 Download Resume

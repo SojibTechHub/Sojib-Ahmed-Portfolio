@@ -82,8 +82,8 @@ export function useProfile() {
   const query = useQuery({
     queryKey: ['profile'],
     queryFn: () => api.get('/profile').then((r) => r.data),
-    staleTime: 60000,
-    retry: 1,
+    staleTime: 300000,
+    retry: 0,
   });
 
   const raw = query.data?.data as Partial<Profile> | undefined;

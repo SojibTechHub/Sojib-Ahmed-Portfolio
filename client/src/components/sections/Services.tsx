@@ -32,7 +32,7 @@ export const Services = () => {
             return (
               <article
                 key={service.id}
-                className="group relative flex flex-col rounded-2xl border border-border bg-surface p-6 hover:border-accent/40 hover:bg-surface-elevated transition-all duration-300"
+                className="group relative flex flex-col rounded-2xl border border-border bg-surface p-6 hover:border-accent/40 hover:bg-surface-elevated transition-[background-color,border-color] duration-200"
               >
                 {service.popular && (
                   <div className="absolute top-5 right-5">

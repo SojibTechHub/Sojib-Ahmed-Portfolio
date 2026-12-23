@@ -32,7 +32,7 @@ export const Certificates = () => {
     queryKey: ['certificates'],
     queryFn: () => api.get('/certificates').then((r) => r.data),
     staleTime: 300000,
-    retry: 1,
+    retry: 0,
   });
 
   const apiCerts: Certificate[] = Array.isArray(data?.data) ? data.data : [];

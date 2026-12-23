@@ -209,10 +209,7 @@ export const Navbar = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          data-lenis-prevent
-          data-lenis-prevent-wheel
-          data-lenis-prevent-touch
-          className="fixed inset-x-0 top-16 sm:top-[72px] bottom-0 z-[110] overflow-y-auto overscroll-contain bg-[#040912]/95 backdrop-blur-2xl border-t border-border flex flex-col justify-between p-5 lg:hidden"
+          className="fixed inset-x-0 top-16 sm:top-[72px] bottom-0 z-[110] overflow-y-auto overscroll-contain bg-[#040912]/[0.98] border-t border-border flex flex-col justify-between p-5 lg:hidden"
         >
           <nav className="flex flex-col gap-2">
             {visibleLinks.map((item) => {

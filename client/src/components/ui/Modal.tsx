@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -39,58 +38,41 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children, title, 
     };
   }, [isOpen, onClose]);
 
+  if (!isOpen) return null;
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          data-lenis-prevent
-          data-lenis-prevent-wheel
-          data-lenis-prevent-touch
-          className="fixed inset-0 z-[150] flex items-center justify-center p-2.5 sm:p-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={onClose} />
-          <motion.div
-            data-lenis-prevent
-            data-lenis-prevent-wheel
-            data-lenis-prevent-touch
-            onWheel={(e) => e.stopPropagation()}
-            onTouchMove={(e) => e.stopPropagation()}
-            className={`relative w-full ${modalSizeClasses[size]} max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-2xl`}
-            initial={{ scale: 0.94, opacity: 0, y: 16 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.94, opacity: 0, y: 16 }}
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[150] flex items-center justify-center p-2.5 sm:p-4 animate-[fadeIn_160ms_ease-out]"
+    >
+      <div className="absolute inset-0 bg-[#02060d]/85" onClick={onClose} />
+      <div
+        onWheel={(e) => e.stopPropagation()}
+        onTouchMove={(e) => e.stopPropagation()}
+        className={`relative w-full ${modalSizeClasses[size]} max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-2xl animate-[modalPop_180ms_cubic-bezier(0.22,0.68,0.35,1)]`}
+      >
+        <div className="shrink-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3.5 sm:px-6">
+          <h2 className="truncate text-base sm:text-xl font-display font-bold text-primary">
+            {title || 'Details'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-surface-muted text-secondary hover:border-accent/50 hover:text-primary transition-colors"
           >
-            <div className="shrink-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 py-3.5 sm:px-6 backdrop-blur-md">
-              <h2 className="truncate text-base sm:text-xl font-display font-bold text-primary">
-                {title || 'Details'}
-              </h2>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close modal"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-surface-muted text-secondary hover:border-accent/50 hover:text-primary transition-colors"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <div
-              ref={scrollBodyRef}
-              data-lenis-prevent
-              data-lenis-prevent-wheel
-              data-lenis-prevent-touch
-              style={{ overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}
-              className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6"
-            >
-              {children}
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            <X size={18} />
+          </button>
+        </div>
+        <div
+          ref={scrollBodyRef}
+          style={{ overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}
+          className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6"
+        >
+          {children}
+        </div>
+      </div>
+    </div>
   );
 };

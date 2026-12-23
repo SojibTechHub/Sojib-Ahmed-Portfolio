@@ -293,8 +293,11 @@ export default function LanyardBadge({
       return { ids, rest };
     };
 
+    const isCoarsePointer =
+      typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
     const build = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.25 : 1.5);
       W = Math.max(1, root.clientWidth);
       H = Math.max(1, root.clientHeight);
       const renderW = W + renderBleedLeftX + renderBleedX;
@@ -348,7 +351,7 @@ export default function LanyardBadge({
 
     const STEP = 1 / 120;
     const GRAVITY = 2400;
-    const ITER = 18;
+    const ITER = isCoarsePointer ? 10 : 14;
 
     const ribbon = (ids: number[], tex: HTMLCanvasElement, rest: number, light: number) => {
       const Wt = tex.width;
@@ -405,9 +408,6 @@ export default function LanyardBadge({
       const u = sw / 20;
       ctx.setTransform(dpr, 0, 0, dpr, (B.x + renderBleedLeftX) * dpr, B.y * dpr);
       ctx.rotate(-ang);
-      ctx.shadowColor = 'rgba(0,0,0,0.3)';
-      ctx.shadowBlur = 6 * dpr;
-      ctx.shadowOffsetY = 2 * dpr;
       ctx.fillStyle = metal(-16 * u, 0, 16 * u, 0);
       ctx.beginPath();
       ctx.roundRect(-15 * u, -14 * u, 30 * u, 17 * u, 3 * u);
@@ -415,7 +415,6 @@ export default function LanyardBadge({
       ctx.beginPath();
       ctx.roundRect(-11 * u, 1 * u, 22 * u, 15 * u, [2 * u, 2 * u, 6 * u, 6 * u]);
       ctx.fill();
-      ctx.shadowColor = 'transparent';
       ctx.fillStyle = 'rgba(40,36,30,0.55)';
       ctx.fillRect(-10 * u, -9 * u, 20 * u, 2.2 * u);
       ctx.fillRect(-5 * u, 6 * u, 10 * u, 3 * u);
@@ -434,22 +433,32 @@ export default function LanyardBadge({
       ctx.stroke();
     };
 
+    let lastDim = -1;
+    let lastShine = -999;
     const place = () => {
       const T = pts[iT];
       const C = pts[iC];
       const swing = swingAngle(T, C);
       card.style.transform =
         'translate3d(' +
-        (T.x - cw / 2).toFixed(2) +
+        (T.x - cw / 2).toFixed(1) +
         'px,' +
-        (T.y + ringR).toFixed(2) +
+        (T.y + ringR).toFixed(1) +
         'px,0) rotate(' +
         (-swing).toFixed(4) +
         'rad)';
       inner.style.transform = 'perspective(1100px) rotateY(' + spin.a.toFixed(4) + 'rad)';
       const edge = 1 - Math.abs(Math.cos(spin.a));
-      inner.style.setProperty('--lyd-dim', (edge * 0.5).toFixed(3));
-      inner.style.setProperty('--lyd-shine', (50 + Math.sin(spin.a) * 70 + swing * 90).toFixed(1) + '%');
+      const dim = edge * 0.5;
+      const shine = 50 + Math.sin(spin.a) * 70 + swing * 90;
+      if (Math.abs(dim - lastDim) >= 0.02) {
+        lastDim = dim;
+        inner.style.setProperty('--lyd-dim', dim.toFixed(2));
+      }
+      if (Math.abs(shine - lastShine) >= 2.5) {
+        lastShine = shine;
+        inner.style.setProperty('--lyd-shine', shine.toFixed(1) + '%');
+      }
     };
 
     type Drag = { id: number; ox: number; oy: number; tx: number; ty: number; sx: number; sy: number; moved: boolean; isTouch: boolean };
@@ -505,7 +514,7 @@ export default function LanyardBadge({
     let t = 0;
     let inView = true;
     const tick = (now: number) => {
-      if (!inView) {
+      if (!inView || document.hidden) {
         raf = 0;
         return;
       }
@@ -561,8 +570,17 @@ export default function LanyardBadge({
     });
     observer.observe(root);
 
+    const onVisibility = () => {
+      if (!document.hidden && inView && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
       cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange', onVisibility);
       visibilityObserver.disconnect();
       observer.disconnect();
       card.removeEventListener('pointerdown', onDown);

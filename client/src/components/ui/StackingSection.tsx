@@ -7,9 +7,12 @@ interface StackingSectionProps {
   children: React.ReactNode;
 }
 
-export function StackingSection({ className, children }: StackingSectionProps) {
+export function StackingSection({ index, className, children }: StackingSectionProps) {
   return (
-    <div data-stack-panel className={cn('w-full bg-background', className)}>
+    <div
+      data-stack-panel
+      className={cn('w-full bg-background', index > 1 && 'offscreen-section', className)}
+    >
       {children}
     </div>
   );

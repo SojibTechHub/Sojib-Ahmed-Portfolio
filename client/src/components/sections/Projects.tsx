@@ -51,7 +51,7 @@ export const ProjectCard = ({
   return (
     <article
       onClick={onSelect}
-      className="group relative flex flex-col rounded-2xl border border-border bg-surface overflow-hidden transition-all duration-300 hover:border-accent/45 hover:shadow-glow cursor-pointer"
+      className="group relative flex flex-col rounded-2xl border border-border bg-surface overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-accent/45 hover:shadow-glow cursor-pointer"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted/60 border-b border-border p-3">
         <div className="relative w-full h-full rounded-xl overflow-hidden">
@@ -59,8 +59,9 @@ export const ProjectCard = ({
             <img
               src={thumb}
               alt={project.title}
-              className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+              className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-105"
               loading="lazy"
+              decoding="async"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-surface">

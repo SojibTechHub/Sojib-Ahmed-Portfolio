@@ -14,7 +14,7 @@ export const CV = () => {
     queryKey: ['experience'],
     queryFn: () => api.get('/experience').then((r) => r.data),
     staleTime: 300000,
-    retry: 1,
+    retry: 0,
   });
 
   const apiEdu: Experience[] = data?.data?.education || [];
