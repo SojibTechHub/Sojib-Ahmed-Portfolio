@@ -65,6 +65,20 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 app.use(morgan('dev'));
 
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Sojib Ahmed Portfolio API is running cleanly.',
+    endpoints: {
+      health: '/api/health',
+      projects: '/api/projects',
+      skills: '/api/skills',
+      certificates: '/api/certificates',
+      profile: '/api/profile',
+    },
+  });
+});
+
 app.get('/api/health', async (req, res) => {
   if (mongoose.connection.readyState !== 1) {
     await connectDB();
