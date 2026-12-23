@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowUpRight, FileText, ShieldCheck } from 'lucide-react';
@@ -35,9 +35,15 @@ export const Navbar = () => {
     navigate(isAdminAuthenticated ? '/admin/dashboard' : '/admin/login');
   }, [dispatch, isAdminAuthenticated, navigate]);
 
+  const lastScrolledRef = useRef<boolean | null>(null);
+
   useEffect(() => {
     const handleScroll = () => {
-      dispatch(setScrolled(window.scrollY > 24));
+      const next = window.scrollY > 24;
+      if (lastScrolledRef.current !== next) {
+        lastScrolledRef.current = next;
+        dispatch(setScrolled(next));
+      }
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -64,10 +70,10 @@ export const Navbar = () => {
     <>
       <header
         className={cn(
-          'fixed top-0 left-0 right-0 z-[100] w-full transition-all duration-300',
+          'fixed top-0 left-0 right-0 z-[100] w-full transition-colors duration-200',
           isScrolled
-            ? 'border-b border-border/80 bg-[#040912]/95 backdrop-blur-xl shadow-[0_8px_30px_rgba(2,6,14,0.75)]'
-            : 'border-b border-white/[0.08] bg-[#040912]/90 backdrop-blur-md'
+            ? 'border-b border-border/80 bg-[#040912]/95 shadow-[0_8px_30px_rgba(2,6,14,0.75)]'
+            : 'border-b border-white/[0.08] bg-[#040912]/95'
         )}
       >
         <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:h-[72px] sm:px-6 lg:px-8">
@@ -107,7 +113,7 @@ export const Navbar = () => {
           {/* Center: Desktop Nav Links Pill */}
           <nav
             aria-label="Main navigation"
-            className="hidden lg:flex items-center gap-0.5 rounded-full border border-border/80 bg-surface/75 px-2.5 py-1.5 backdrop-blur-md"
+            className="hidden lg:flex items-center gap-0.5 rounded-full border border-border/80 bg-[#081529]/95 px-2.5 py-1.5"
           >
             {visibleLinks.map((item) => {
               const sectionId = item.href.replace('#', '');

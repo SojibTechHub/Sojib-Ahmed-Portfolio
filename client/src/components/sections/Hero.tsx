@@ -11,25 +11,18 @@ import { Profile } from '../../types';
 const LanyardBadge = lazy(() => import('./LanyardBadge'));
 
 const heroStyles = `
-@keyframes heroNeon{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
-@keyframes heroStreak{0%,100%{opacity:.4}50%{opacity:.85}}
-@keyframes heroFadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes heroGridDrift{from{background-position:0 0,0 0}to{background-position:64px 64px,64px 64px}}
-.hero-neon{transform-origin:80% 40%;animation:heroNeon 6s ease-in-out infinite}
-.hero-streak{animation:heroStreak 8s ease-in-out infinite}
-.hero-content{animation:heroFadeUp .9s cubic-bezier(.22,.68,.35,1) both}
-.hero-portrait{animation:heroFadeUp 1.1s cubic-bezier(.22,.68,.35,1) .15s both}
+@keyframes heroFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero-content{animation:heroFadeUp .65s cubic-bezier(.22,.68,.35,1) both}
+.hero-portrait{animation:heroFadeUp .8s cubic-bezier(.22,.68,.35,1) .1s both}
 .hero-grid{
-  background-image:linear-gradient(to right,rgba(56,189,248,.08) 1px,transparent 1px),
-                   linear-gradient(to bottom,rgba(56,189,248,.08) 1px,transparent 1px);
+  background-image:linear-gradient(to right,rgba(56,189,248,.07) 1px,transparent 1px),
+                   linear-gradient(to bottom,rgba(56,189,248,.07) 1px,transparent 1px);
   background-size:64px 64px;
-  background-position:0 0,0 0;
-  animation:heroGridDrift 16s linear infinite;
   -webkit-mask-image:radial-gradient(ellipse 70% 70% at 70% 45%,black 10%,transparent 80%);
   mask-image:radial-gradient(ellipse 70% 70% at 70% 45%,black 10%,transparent 80%);
 }
 @media (prefers-reduced-motion:reduce){
-  .hero-neon,.hero-streak,.hero-content,.hero-portrait,.hero-grid{animation:none}
+  .hero-content,.hero-portrait{animation:none}
 }
 `;
 
@@ -330,13 +323,8 @@ export const Hero = () => {
       {/* Blue-neon cinematic backdrop */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute inset-0 bg-[linear-gradient(160deg,#040912_0%,#071426_45%,#0a1b34_100%)]" />
-        <div className="hero-neon absolute -right-10 top-[2%] h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle,rgba(37,124,255,0.38),rgba(0,180,255,0.14)_45%,transparent_72%)] blur-[90px]" />
-        <div className="absolute -left-24 top-1/4 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(0,150,255,0.16),transparent_70%)] blur-[90px]" />
-        <div className="hero-streak absolute left-[8%] top-[-20%] h-[140%] w-[18%] rotate-[24deg] bg-[linear-gradient(to_bottom,transparent,rgba(56,160,255,0.14)_45%,transparent)] blur-[60px]" />
-        <div
-          className="hero-streak absolute right-[18%] top-[-20%] h-[140%] w-[16%] -rotate-[20deg] bg-[linear-gradient(to_bottom,transparent,rgba(0,200,255,0.12)_50%,transparent)] blur-[70px]"
-          style={{ animationDelay: '1.4s' }}
-        />
+        <div className="absolute -right-10 top-[2%] h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle,rgba(37,124,255,0.28),rgba(0,180,255,0.1)_45%,transparent_72%)]" />
+        <div className="absolute -left-24 top-1/4 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(0,150,255,0.14),transparent_70%)]" />
         <div className="hero-grid absolute inset-0" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_85%_75%_at_55%_45%,transparent_35%,rgba(2,6,14,0.75)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 h-36 bg-[linear-gradient(to_top,rgba(4,9,18,0.95),transparent)]" />
@@ -426,9 +414,9 @@ export const Hero = () => {
                 flipButton={false}
                 height="100%"
                 className="h-full w-full"
-                canvasExtraHeight={600}
-                canvasBleedX={320}
-                canvasBleedLeftX={800}
+                canvasExtraHeight={120}
+                canvasBleedX={140}
+                canvasBleedLeftX={180}
               />
             </Suspense>
           </div>

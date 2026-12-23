@@ -15,36 +15,11 @@ export const formatDateRange = (start: string, end: string, current: boolean) =>
   return `${start} — ${end || 'Present'}`;
 };
 
-interface LenisLike {
-  scrollTo: (target: number, options?: { duration?: number; immediate?: boolean }) => void;
-}
-
-const getLenis = (): LenisLike | undefined =>
-  (window as Window & { __lenis?: LenisLike }).__lenis;
-
-/**
- * Returns a section's true vertical offset in document flow, accounting for
- * sticky StackingSection wrappers where `section.offsetTop` resets to 0.
- */
 export const getSectionFlowTop = (el: HTMLElement): number => {
-  const panel = el.closest('[data-stack-panel]') as HTMLElement | null;
-  if (panel && panel.parentElement) {
-    let top = panel.parentElement.offsetTop;
-    let prev = panel.previousElementSibling as HTMLElement | null;
-    while (prev) {
-      top += prev.offsetHeight;
-      prev = prev.previousElementSibling as HTMLElement | null;
-    }
-    return top;
-  }
   return el.getBoundingClientRect().top + window.scrollY;
 };
 
 export const scrollToTopInstant = () => {
-  const lenis = getLenis();
-  if (lenis) {
-    lenis.scrollTo(0, { immediate: true });
-  }
   window.scrollTo(0, 0);
 };
 
@@ -57,12 +32,7 @@ export const scrollToSection = (hrefOrId: string) => {
   const headerH = header ? header.offsetHeight : 72;
   const targetTop = id === 'hero' ? 0 : Math.max(0, getSectionFlowTop(el) - headerH);
 
-  const lenis = getLenis();
-  if (lenis) {
-    lenis.scrollTo(targetTop, { duration: 0.9 });
-  } else {
-    window.scrollTo({ top: targetTop, behavior: 'smooth' });
-  }
+  window.scrollTo({ top: targetTop, behavior: 'smooth' });
   return true;
 };
 

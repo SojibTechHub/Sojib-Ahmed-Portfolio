@@ -20,8 +20,6 @@ import { Certificate } from '../types';
 const CERT_IMAGE_PRESETS = [
   { label: 'PH Certificate', value: '/certificates/certificate.png' },
   { label: 'PH Recommendation', value: '/certificates/recommendation_letter.png' },
-  { label: 'FlyRank Banner', value: '/images/github_featured_banner.jpg' },
-  { label: 'Datheon Banner', value: '/images/linkedin_featured_banner.jpg' },
 ];
 
 const emptyCert = {

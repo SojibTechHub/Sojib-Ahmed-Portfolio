@@ -26,14 +26,22 @@ export const useScrollSpy = () => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
   const ticking = useRef(false);
+  const lastSectionRef = useRef<string>('hero');
 
   useEffect(() => {
+    const commitSection = (next: string) => {
+      if (lastSectionRef.current !== next) {
+        lastSectionRef.current = next;
+        dispatch(setActiveSection(next));
+      }
+    };
+
     if (pathname.startsWith('/projects')) {
-      dispatch(setActiveSection('projects'));
+      commitSection('projects');
       return;
     }
     if (pathname !== '/') {
-      dispatch(setActiveSection(''));
+      commitSection('');
       return;
     }
 
@@ -51,12 +59,12 @@ export const useScrollSpy = () => {
       for (let i = SECTION_IDS.length - 1; i >= 0; i--) {
         const el = document.getElementById(SECTION_IDS[i]);
         if (el && getSectionFlowTop(el) <= scrollPos) {
-          dispatch(setActiveSection(SECTION_IDS[i]));
+          commitSection(SECTION_IDS[i]);
           return;
         }
       }
 
-      dispatch(setActiveSection('hero'));
+      commitSection('hero');
     };
 
     const handleScroll = () => {

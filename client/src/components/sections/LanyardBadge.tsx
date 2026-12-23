@@ -294,7 +294,7 @@ export default function LanyardBadge({
     };
 
     const build = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       W = Math.max(1, root.clientWidth);
       H = Math.max(1, root.clientHeight);
       const renderW = W + renderBleedLeftX + renderBleedX;
@@ -503,7 +503,12 @@ export default function LanyardBadge({
     let acc = 0;
     let last = performance.now();
     let t = 0;
+    let inView = true;
     const tick = (now: number) => {
+      if (!inView) {
+        raf = 0;
+        return;
+      }
       acc += Math.min(0.05, (now - last) / 1000);
       last = now;
       let steps = 0;
@@ -536,6 +541,18 @@ export default function LanyardBadge({
     place();
     raf = requestAnimationFrame(tick);
 
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        inView = Boolean(entry?.isIntersecting);
+        if (inView && !raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      },
+      { rootMargin: '120px' }
+    );
+    visibilityObserver.observe(root);
+
     const observer = new ResizeObserver(() => {
       if (Math.abs(root.clientWidth - W) < 1 && Math.abs(root.clientHeight - H) < 1) return;
       build();
@@ -546,6 +563,7 @@ export default function LanyardBadge({
 
     return () => {
       cancelAnimationFrame(raf);
+      visibilityObserver.disconnect();
       observer.disconnect();
       card.removeEventListener('pointerdown', onDown);
       card.removeEventListener('pointermove', onMove);

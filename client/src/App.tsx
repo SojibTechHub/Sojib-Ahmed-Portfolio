@@ -1,11 +1,9 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Provider } from 'react-redux';
-import { AnimatePresence } from 'framer-motion';
 import { ToastContainer } from 'react-toastify';
 import { HelmetProvider } from 'react-helmet-async';
-import Lenis from 'lenis';
 import 'react-toastify/dist/ReactToastify.css';
 
 import { store } from './store/store';
@@ -54,26 +52,6 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 const AppContent = () => {
   useTheme();
   useScrollSpy();
-  const lenisRef = useRef<Lenis | null>(null);
-
-  useEffect(() => {
-    const lenis = new Lenis({ smoothWheel: true, duration: 1.2 });
-    lenisRef.current = lenis;
-    (window as Window & { __lenis?: Lenis }).__lenis = lenis;
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-    return () => {
-      cancelAnimationFrame(rafId);
-      if ((window as Window & { __lenis?: Lenis }).__lenis === lenis) {
-        delete (window as Window & { __lenis?: Lenis }).__lenis;
-      }
-      lenis.destroy();
-    };
-  }, []);
 
   return (
     <>
@@ -119,9 +97,7 @@ const PublicLayout = () => {
   return (
     <>
       <Navbar />
-      <AnimatePresence mode="wait">
-        <Outlet />
-      </AnimatePresence>
+      <Outlet />
       <Footer />
       {profile.sectionVisibility.aiAssistant !== false && <SojibAssistant />}
     </>

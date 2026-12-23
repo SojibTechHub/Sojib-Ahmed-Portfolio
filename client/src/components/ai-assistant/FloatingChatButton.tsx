@@ -45,7 +45,7 @@ export const FloatingChatButton = forwardRef<HTMLButtonElement, FloatingChatButt
           aria-controls={CHAT_WINDOW_ID}
           title={isOpen ? 'Close Sojib AI' : 'Ask Sojib AI'}
           className={cn(
-            'group sojib-launcher-float fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[120] inline-flex items-center gap-2.5 rounded-full border border-accent/45 bg-[linear-gradient(135deg,rgba(8,21,42,0.96)_0%,rgba(12,30,58,0.96)_100%)] p-1.5 backdrop-blur-xl shadow-[0_14px_40px_-10px_rgba(56,189,248,0.55)] outline-none transition-all duration-300 ease-out',
+            'group sojib-launcher-float fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[120] inline-flex items-center gap-2.5 rounded-full border border-accent/45 bg-[linear-gradient(135deg,#08152a_0%,#0c1e3a_100%)] p-1.5 shadow-[0_14px_40px_-10px_rgba(56,189,248,0.55)] outline-none transition-[transform,border-color,box-shadow] duration-200 ease-out',
             'hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_18px_46px_-10px_rgba(56,189,248,0.75)]',
             'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background',
             !isOpen && 'sm:pl-4',

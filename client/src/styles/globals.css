@@ -46,7 +46,6 @@
   html {
     background-color: rgb(var(--background));
     color: rgb(var(--text-primary));
-    scroll-behavior: smooth;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     overflow-x: clip;
   }

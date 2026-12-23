@@ -55,7 +55,7 @@ export const Contact = () => {
     <section id="contact" className="scroll-mt-20 py-20 border-t border-border/60">
       <Container size="lg">
         <div className="relative rounded-3xl border border-border bg-gradient-to-b from-surface to-surface-muted p-6 sm:p-10 lg:p-14 overflow-hidden shadow-glow">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-accent/10 blur-[100px] pointer-events-none" />
+          <div className="absolute top-0 right-0 w-80 h-80 bg-[radial-gradient(circle,rgba(56,189,248,0.12),transparent_70%)] pointer-events-none" />
 
           <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             {/* Left CTA & Details */}

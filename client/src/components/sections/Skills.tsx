@@ -170,7 +170,7 @@ export const Skills = () => {
       <div aria-hidden="true" className="tech-grid pointer-events-none absolute inset-0 opacity-70" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-[8%] h-72 w-72 rounded-full bg-accent/5 blur-[100px]"
+        className="pointer-events-none absolute -top-24 left-[8%] h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.08),transparent_70%)]"
       />
 
       <Container size="lg" className="relative">
