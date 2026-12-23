@@ -13,6 +13,22 @@ const tickerItems = [
   'Available for Worldwide Hire',
 ];
 
+const trustbarStyles = `
+@keyframes trustbarScroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.trustbar-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: trustbarScroll 24s linear infinite !important;
+}
+.trustbar-marquee-track:hover {
+  animation-play-state: paused !important;
+}
+`;
+
 export const TrustBar = () => {
   const { profile } = useProfile();
   const stats = profile.stats?.length
@@ -29,9 +45,11 @@ export const TrustBar = () => {
       aria-label="Engineering highlights"
       className="relative overflow-hidden border-y border-border/70 bg-surface-muted/85 py-8"
     >
+      <style dangerouslySetInnerHTML={{ __html: trustbarStyles }} />
+
       {/* Marquee Ticker Strip */}
       <div className="mb-7 overflow-hidden">
-        <div className="flex w-max animate-[marquee_28s_linear_infinite] gap-8 hover:[animation-play-state:paused]">
+        <div className="trustbar-marquee-track gap-8">
           {[...tickerItems, ...tickerItems].map((item, idx) => (
             <span
               key={idx}

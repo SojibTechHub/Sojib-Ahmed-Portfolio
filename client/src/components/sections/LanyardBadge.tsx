@@ -313,7 +313,7 @@ export default function LanyardBadge({
       const cx = W / 2;
       const spread = Math.min(W * 0.16, cw * 0.55);
       const top = -sw * 2;
-      const bY = Math.max(H * 0.16, Math.min(H * 0.42, H - (lowLen + ringR * 2 + clipH + ch) - 28));
+      const bY = Math.max(H * 0.12, Math.min(H * 0.42, H - (lowLen + ringR * 2 + clipH + ch) - 24));
 
       const aL = add(cx - spread, top, 0);
       iB = add(cx, bY, 1.4);
@@ -571,7 +571,7 @@ export default function LanyardBadge({
         inset: 0,
         pointerEvents: 'none',
         background:
-          'linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.28) 50%, transparent 65%) var(--lyd-shine, 50%) 0 / 250% 100% no-repeat, rgba(0,0,0,var(--lyd-dim, 0))',
+          'linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.16) 50%, transparent 62%) var(--lyd-shine, 50%) 0 / 250% 100% no-repeat, rgba(0,0,0,var(--lyd-dim, 0))',
       }}
     />
   );

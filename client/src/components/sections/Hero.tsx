@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowRight, Download, FileText, Github, Linkedin, Mail } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -278,13 +278,15 @@ function LanyardFront({ profile }: { profile: Profile }) {
           alt={`${profile.name} developer ID card`}
           onError={() => setImgError(true)}
           className="h-full w-full object-cover object-top"
+          style={{ filter: 'contrast(1.06) brightness(1.06) saturate(1.04)' }}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-[#0b1c33] text-4xl font-extrabold text-[#38bdf8]">
           {profile.name.slice(0, 2).toUpperCase()}
         </div>
       )}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(to_top,rgba(4,9,18,0.92)_0%,rgba(4,9,18,0.45)_55%,transparent_100%)]" />
+      <div className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/15" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-[linear-gradient(to_top,rgba(4,9,18,0.94)_0%,rgba(4,9,18,0.55)_52%,transparent_100%)]" />
       <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
         <div>
           <p className="text-[8px] font-mono uppercase tracking-[0.14em] text-[#38bdf8]">
@@ -302,6 +304,16 @@ function LanyardFront({ profile }: { profile: Profile }) {
 
 export const Hero = () => {
   const { profile } = useProfile();
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobileViewport(window.innerWidth < 640);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   const scrollTo = (id: string) => scrollToSection(id);
 
   const verifiedSocials = [
@@ -401,16 +413,16 @@ export const Hero = () => {
           </div>
 
           {/* Right: interactive lanyard ID card */}
-          <div className="hero-portrait relative mx-auto h-[500px] sm:h-[580px] md:h-[640px] w-full max-w-[340px] sm:max-w-[360px] min-w-0 md:mx-0 md:max-w-none lg:col-span-5 md:-mt-16 md:self-start">
+          <div className="hero-portrait relative mx-auto h-[520px] sm:h-[600px] md:h-[640px] w-full max-w-[340px] sm:max-w-[360px] min-w-0 md:mx-0 md:max-w-none lg:col-span-5 md:-mt-16 md:self-start">
             <Suspense
               fallback={
-                <div className="mx-auto mt-10 h-[360px] w-[280px] rounded-2xl border border-[#1c1f26] bg-[#071324] animate-pulse" />
+                <div className="mx-auto mt-10 h-[360px] w-[260px] sm:w-[280px] rounded-2xl border border-[#1c1f26] bg-[#071324] animate-pulse" />
               }
             >
               <LanyardBadge
                 front={<LanyardFront profile={profile} />}
                 back={<LanyardBack profile={profile} />}
-                cardWidth={280}
+                cardWidth={isMobileViewport ? 248 : 280}
                 flipButton={false}
                 height="100%"
                 className="h-full w-full"
